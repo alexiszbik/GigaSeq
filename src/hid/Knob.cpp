@@ -18,7 +18,7 @@ Knob::Knob(uint8_t pin, uint16_t changeThreshold)
 void Knob::update() {
     const uint16_t raw = analogRead(pin_);
     //Règle : garder le même diviseur partout : `(filtered_ * (N-1) + raw) / N`.
-    filtered_ = static_cast<uint16_t>((static_cast<uint32_t>(filtered_) * 3 + raw) / 4);
+    filtered_ = static_cast<uint16_t>((static_cast<uint32_t>(filtered_) * 5 + raw) / 6);
 
     if (magnitudeDiff(filtered_, publishedValue_) >= changeThreshold_) {
         publishedValue_ = filtered_;

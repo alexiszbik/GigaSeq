@@ -46,6 +46,9 @@ Knob knobC(KNOB_C);
 Knob knobD(KNOB_D);
 Knob knobE(KNOB_E);
 
+Knob* const kKnobs[] = {&knobA, &knobB, &knobC, &knobD, &knobE};
+constexpr uint8_t kKnobCount = sizeof(kKnobs) / sizeof(kKnobs[0]);
+
 Mux mux(41, 33, 35, 37, 39);
 
 MyDisplay display;
@@ -71,6 +74,7 @@ void refreshViewFromPool() {
 
     sequencerView.updateSongName(sequencePool.currentSong().name());
     sequencerView.updateTransportState(transportClock.isPlaying());
+    sequencerView.redrawLastKnob();
 
     for (uint8_t trackIndex = 0; trackIndex < 16; ++trackIndex) {
         if (trackIndex < sequence.trackCount()) {
@@ -147,42 +151,14 @@ void digitalInCheckCallback() {
 void analogInCheckCallback() {
     static uint8_t knobIndex = 0;
 
-    switch (knobIndex) {
-        case 0: {
-            knobA.update();
-            //if (knobA.getChanged()) {
-            
-            //}
-            }
-            break;
-        case 1: {
-            knobB.update();
-            if (knobB.getChanged()) {
-                uint16_t value = knobB.getValue();
-                sequencerView.updateKnobValue(value);
-                knobB.clearChanged();
-            }
-
-        }
-            break;
-        case 2:
-            knobC.update();
-            (void)knobC.getValue();
-            break;
-        case 3:
-            knobD.update();
-            (void)knobD.getValue();
-            break;
-        case 4:
-            knobE.update();
-            (void)knobE.getValue();
-            break;
-        default:
-            knobIndex = 0;
-            return;
+    Knob* knob = kKnobs[knobIndex];
+    knob->update();
+    if (knob->getChanged()) {
+        sequencerView.updateKnobValue(knobIndex, knob->getValue());
+        knob->clearChanged();
     }
 
-    knobIndex = (knobIndex + 1) % 5;
+    knobIndex = (knobIndex + 1) % kKnobCount;
 }
 
 void muxCallback() {

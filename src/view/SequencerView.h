@@ -42,7 +42,8 @@ namespace GigaSeq
         void updateTransportState(bool isPlaying);
         void updatePending(PendingSwitch sw);
         void updateBpm(uint8_t bpm);
-        void updateKnobValue(uint16_t value);
+        void updateKnobValue(uint8_t knobIndex, uint16_t value);
+        void redrawLastKnob();
         void drawTrack(uint8_t trackIndex, const char *text, bool state);
 
         void showTemporaryMessage(const char *text, uint32_t durationMs, unsigned long nowMs);
@@ -63,7 +64,7 @@ namespace GigaSeq
         void executeUpdateTransportState(bool isPlaying);
         void executePendingSwitch(const char* name);
         void executeUpdateBpm(uint8_t bpm);
-        void executeUpdateKnobValue(uint16_t value);
+        void executeUpdateKnobValue(uint8_t knobIndex, uint16_t value);
         void drawOverlay(const char *text);
 
         void drawHeaderText(int x, int y, int width, const char *text, bool inverted = false);
@@ -104,8 +105,12 @@ namespace GigaSeq
         static constexpr int kBpmWidth = kHeaderCaracSize*3;
         static constexpr int kBpmX = kWidth - kBpmWidth;
 
-        static constexpr int kKnobValueWidth = kWidth/2 - kBpmWidth;
-        
+        static constexpr uint8_t kKnobCount = 5;
+        static constexpr int kKnobDisplayX = kTransportIconX + kPendingSwitchWidth;
+        static constexpr int kKnobDisplayWidth = kBpmX - kKnobDisplayX;
+        static constexpr int kKnobLetterWidth = kHeaderCaracSize;
+        static constexpr int kKnobBarWidth = kKnobDisplayWidth - kKnobLetterWidth - 1;
+        static constexpr uint16_t kKnobAdcMax = 1023;
 
         static constexpr uint8_t kQueueCapacity = 32;
         ViewAction queue_[kQueueCapacity];
@@ -117,6 +122,10 @@ namespace GigaSeq
         bool overlayActive_ = false;
 
         bool disable = false;
+
+        bool lastKnobActive_ = false;
+        uint8_t lastKnobIndex_ = 0;
+        uint16_t lastKnobValue_ = 0;
     };
 
 } // namespace GigaSeq

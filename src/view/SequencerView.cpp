@@ -1,6 +1,5 @@
 #include "SequencerView.h"
 
-#include "hid/Knob.h"
 #include "TextBox.h"
 #include "../platform/CriticalSection.h"
 
@@ -137,11 +136,19 @@ namespace GigaSeq
         enqueueAction(action);
     }
 
-    void SequencerView::updateKnobValue(uint16_t value) {
+    void SequencerView::updateKnobValue(uint8_t knobIndex, uint16_t value) {
         ViewAction action;
         action.type = ViewActionType::UpdateKnobValue;
         action.value1 = value;
+        action.value2 = knobIndex;
         enqueueAction(action);
+    }
+
+    void SequencerView::redrawLastKnob() {
+        if (!lastKnobActive_) {
+            return;
+        }
+        updateKnobValue(lastKnobIndex_, lastKnobValue_);
     }
 
     void SequencerView::drawTrack(uint8_t trackIndex, const char *text, bool state)
@@ -252,7 +259,7 @@ namespace GigaSeq
                 executeUpdateBpm(action.value2);
                 break;
             case ViewActionType::UpdateKnobValue:
-                executeUpdateKnobValue(action.value1);
+                executeUpdateKnobValue(action.value2, action.value1);
                 break;
             default:
                 break;
@@ -357,22 +364,34 @@ namespace GigaSeq
         drawHeaderText(kBarX, kSequencePosY, kBarWidth, tempoText);
     }
 
-    void SequencerView::executeUpdateKnobValue(uint16_t value) {
-        if (!display_ || disable)
+    void SequencerView::executeUpdateKnobValue(uint8_t knobIndex, uint16_t value) {
+        if (!display_ || disable || knobIndex >= kKnobCount)
         {
             return;
         }
 
-        const int innerX = kTransportIconX + 1;
-        const int innerY = kSequencePosY + 1;
-        const int innerW = kKnobValueWidth - 2;
-        const int innerH = kHeaderHeight - 2;
-        const int fillW = static_cast<int>(innerW * (value / 1023.f));
+        if (value > kKnobAdcMax) {
+            value = kKnobAdcMax;
+        }
 
-        display_->fillRect(kTransportIconX, kSequencePosY, kKnobValueWidth, kHeaderHeight, kBlack);
-        display_->drawRect(kTransportIconX, kSequencePosY, kKnobValueWidth, kHeaderHeight, kWhite);
+        lastKnobActive_ = true;
+        lastKnobIndex_ = knobIndex;
+        lastKnobValue_ = value;
+
+        const int barX = kKnobDisplayX + kKnobLetterWidth;
+        const int innerY = kSequencePosY + 1;
+        const int innerH = kHeaderHeight - 2;
+        const int innerBarW = kKnobBarWidth - 2;
+        const int fillW = static_cast<int>(
+            (static_cast<uint32_t>(innerBarW) * value) / kKnobAdcMax);
+
+        char label[2] = {static_cast<char>('A' + knobIndex), '\0'};
+        drawHeaderText(kKnobDisplayX, kSequencePosY, kKnobLetterWidth, label);
+
+        display_->fillRect(barX, kSequencePosY, kKnobBarWidth, kHeaderHeight, kBlack);
+        display_->drawRect(barX, kSequencePosY, kKnobBarWidth, kHeaderHeight, kWhite);
         if (fillW > 0) {
-            display_->fillRect(innerX, innerY, fillW, innerH, kWhite);
+            display_->fillRect(barX + 1, innerY, fillW, innerH, kWhite);
         }
     }
 
