@@ -4,7 +4,7 @@
 
 class Knob {
 public:
-    explicit Knob(uint8_t pin, uint16_t changeThreshold = 4);
+    explicit Knob(uint8_t pin, uint16_t changeThreshold = 16);
 
     void update();
     uint16_t getValue() const;

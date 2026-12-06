@@ -185,7 +185,7 @@ void displayCallback() {
 }
 
 TimedTask digitalInCheck(20, digitalInCheckCallback);
-TimedTask analogInCheck(8, analogInCheckCallback);
+TimedTask analogInCheck(6, analogInCheckCallback);
 TimedTask muxCheck(3, muxCallback);
 TimedTask displayCheck(10, displayCallback);
 
