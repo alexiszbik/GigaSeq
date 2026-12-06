@@ -2,6 +2,7 @@
 
 #include "clock/Clock.h"
 #include "SequencePool.h"
+#include "hid/Knob.h"
 #include "hid/Mux.h"
 #include "hid/Switch.h"
 #include "midi/EngineMidiBridge.h"
@@ -25,6 +26,12 @@ unsigned long currentTime = 0;
 #define PUSH_MODE 51
 #define TOGGLE_SCENE 53
 
+#define KNOB_A A0
+#define KNOB_B A1
+#define KNOB_C A2
+#define KNOB_D A3
+#define KNOB_E A4
+
 Switch pushPedal(PUSH_PEDAL);
 Switch pushPedal_B(PUSH_PEDAL_B);
 Switch pushPlay(PUSH_PLAY);
@@ -32,6 +39,12 @@ Switch pushNext(PUSH_NEXT);
 Switch pushPrev(PUSH_PREV);
 Switch pushSong(PUSH_SONG);
 Switch pushMode(PUSH_MODE);
+
+Knob knobA(KNOB_A);
+Knob knobB(KNOB_B);
+Knob knobC(KNOB_C);
+Knob knobD(KNOB_D);
+Knob knobE(KNOB_E);
 
 Mux mux(41, 33, 35, 37, 39);
 
@@ -67,7 +80,6 @@ void refreshViewFromPool() {
             sequencerView.drawTrack(trackIndex, "", false);
         }
     }
-
 }
 
 void onSequenceChanged() {
@@ -110,7 +122,7 @@ void onPlaybackStop() {
     sequencerView.updateTransportState(false);
 }
 
-void inputCheckCallback() {
+void digitalInCheckCallback() {
     bool isPlaying = transportClock.isPlaying();
     if (pushPlay.isPushed()) {
         if (isPlaying) {
@@ -130,6 +142,47 @@ void inputCheckCallback() {
     if (pushPrev.isPushed()) {
         sequencePool.requestPrevious(!isPlaying);
     }
+}
+
+void analogInCheckCallback() {
+    static uint8_t knobIndex = 0;
+
+    switch (knobIndex) {
+        case 0: {
+            knobA.update();
+            //if (knobA.getChanged()) {
+            
+            //}
+            }
+            break;
+        case 1: {
+            knobB.update();
+            if (knobB.getChanged()) {
+                uint16_t value = knobB.getValue();
+                sequencerView.updateKnobValue(value);
+                knobB.clearChanged();
+            }
+
+        }
+            break;
+        case 2:
+            knobC.update();
+            (void)knobC.getValue();
+            break;
+        case 3:
+            knobD.update();
+            (void)knobD.getValue();
+            break;
+        case 4:
+            knobE.update();
+            (void)knobE.getValue();
+            break;
+        default:
+            knobIndex = 0;
+            return;
+    }
+
+    knobIndex = (knobIndex + 1) % 5;
 }
 
 void muxCallback() {
@@ -155,7 +208,8 @@ void displayCallback() {
     sequencerView.processOne();
 }
 
-TimedTask inputCheck(20, inputCheckCallback);
+TimedTask digitalInCheck(20, digitalInCheckCallback);
+TimedTask analogInCheck(8, analogInCheckCallback);
 TimedTask muxCheck(3, muxCallback);
 TimedTask displayCheck(10, displayCallback);
 
@@ -226,7 +280,8 @@ void loop() {
         refreshViewFromPool();
     }
 
-    if (inputCheck.update(currentTime)) return;
+    if (digitalInCheck.update(currentTime)) return;
+    if (analogInCheck.update(currentTime)) return;
     if (muxCheck.update(currentTime)) return;
     if (displayCheck.update(currentTime)) return;
 

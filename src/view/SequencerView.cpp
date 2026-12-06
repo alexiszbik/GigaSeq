@@ -1,5 +1,6 @@
 #include "SequencerView.h"
 
+#include "hid/Knob.h"
 #include "TextBox.h"
 #include "../platform/CriticalSection.h"
 
@@ -136,6 +137,13 @@ namespace GigaSeq
         enqueueAction(action);
     }
 
+    void SequencerView::updateKnobValue(uint16_t value) {
+        ViewAction action;
+        action.type = ViewActionType::UpdateKnobValue;
+        action.value1 = value;
+        enqueueAction(action);
+    }
+
     void SequencerView::drawTrack(uint8_t trackIndex, const char *text, bool state)
     {
         if (trackIndex >= kTrackCount)
@@ -243,6 +251,9 @@ namespace GigaSeq
             case ViewActionType::UpdateBpm:
                 executeUpdateBpm(action.value2);
                 break;
+            case ViewActionType::UpdateKnobValue:
+                executeUpdateKnobValue(action.value1);
+                break;
             default:
                 break;
         }
@@ -344,6 +355,25 @@ namespace GigaSeq
         *p = '\0';
 
         drawHeaderText(kBarX, kSequencePosY, kBarWidth, tempoText);
+    }
+
+    void SequencerView::executeUpdateKnobValue(uint16_t value) {
+        if (!display_ || disable)
+        {
+            return;
+        }
+
+        const int innerX = kTransportIconX + 1;
+        const int innerY = kSequencePosY + 1;
+        const int innerW = kKnobValueWidth - 2;
+        const int innerH = kHeaderHeight - 2;
+        const int fillW = static_cast<int>(innerW * (value / 1023.f));
+
+        display_->fillRect(kTransportIconX, kSequencePosY, kKnobValueWidth, kHeaderHeight, kBlack);
+        display_->drawRect(kTransportIconX, kSequencePosY, kKnobValueWidth, kHeaderHeight, kWhite);
+        if (fillW > 0) {
+            display_->fillRect(innerX, innerY, fillW, innerH, kWhite);
+        }
     }
 
     void SequencerView::executeUpdatePosition(uint16_t bar, uint8_t beat)

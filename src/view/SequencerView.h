@@ -18,6 +18,7 @@ namespace GigaSeq
         DrawTrack,
         UpdatePending,
         UpdateBpm,
+        UpdateKnobValue
     };
 
     struct ViewAction
@@ -41,6 +42,7 @@ namespace GigaSeq
         void updateTransportState(bool isPlaying);
         void updatePending(PendingSwitch sw);
         void updateBpm(uint8_t bpm);
+        void updateKnobValue(uint16_t value);
         void drawTrack(uint8_t trackIndex, const char *text, bool state);
 
         void showTemporaryMessage(const char *text, uint32_t durationMs, unsigned long nowMs);
@@ -61,6 +63,7 @@ namespace GigaSeq
         void executeUpdateTransportState(bool isPlaying);
         void executePendingSwitch(const char* name);
         void executeUpdateBpm(uint8_t bpm);
+        void executeUpdateKnobValue(uint16_t value);
         void drawOverlay(const char *text);
 
         void drawHeaderText(int x, int y, int width, const char *text, bool inverted = false);
@@ -100,6 +103,8 @@ namespace GigaSeq
 
         static constexpr int kBpmWidth = kHeaderCaracSize*3;
         static constexpr int kBpmX = kWidth - kBpmWidth;
+
+        static constexpr int kKnobValueWidth = kWidth/2 - kBpmWidth;
         
 
         static constexpr uint8_t kQueueCapacity = 32;
