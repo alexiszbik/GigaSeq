@@ -122,6 +122,12 @@ void SequencePool::queueSwitch(PendingSwitch direction)
         return;
     }
 
+    if (pendingSwitch_ == PendingSwitch::JumpToSong) {
+        logger_.info("Cancel song switch.\n");
+        setPending(PendingSwitch::None);
+        return;
+    }
+
     if (pendingSwitch_ != PendingSwitch::None) {
         logger_.info("Already waiting to switch sequence.\n");
         return;

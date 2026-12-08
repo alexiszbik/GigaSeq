@@ -62,28 +62,71 @@ SequencerView sequencerView;
 uint8_t midiClockCounter = 0;
 uint8_t beatTickCounter = 0;
 
+constexpr uint8_t kGridCellCount = 16;
+
+// pushSong toggles the grid between sequence tracks and the song list.
+bool songSelectMode = false;
+
 void resetTickCounters() {
     midiClockCounter = 0;
     beatTickCounter = 0;
 }
 
-void refreshViewFromPool() {
+void refreshTrackGrid() {
     Sequence& sequence = sequencePool.current();
-    sequencerView.updateSequenceName(sequence.name());
-    sequencerView.updateSequenceInfos(sequence.barCount());
+    const std::size_t trackCount = sequence.trackCount();
 
-    sequencerView.updateSongName(sequencePool.currentSong().name());
-    sequencerView.updateTransportState(transportClock.isPlaying());
-    sequencerView.redrawLastKnob();
-
-    for (uint8_t trackIndex = 0; trackIndex < 16; ++trackIndex) {
-        if (trackIndex < sequence.trackCount()) {
-            const SequenceTrack& track = sequence.track(trackIndex);
-            sequencerView.drawTrack(trackIndex, track.name(), track.isMuted());
+    for (uint8_t cell = 0; cell < kGridCellCount; ++cell) {
+        if (cell < trackCount) {
+            const SequenceTrack& track = sequence.track(cell);
+            sequencerView.drawTrack(cell, track.name(), track.isMuted());
         } else {
-            sequencerView.drawTrack(trackIndex, "", false);
+            sequencerView.drawTrack(cell, "", false);
         }
     }
+}
+
+void refreshSongGrid() {
+    const std::size_t songCount = sequencePool.songCount();
+    const std::size_t currentSong = sequencePool.currentSongIndex();
+
+    for (uint8_t cell = 0; cell < kGridCellCount; ++cell) {
+        if (cell < songCount) {
+            const bool isCurrent = cell == currentSong;
+            sequencerView.drawTrack(cell, sequencePool.song(cell).name(), isCurrent);
+        } else {
+            sequencerView.drawTrack(cell, "", false);
+        }
+    }
+}
+
+void refreshGrid() {
+    if (songSelectMode) {
+        refreshSongGrid();
+    } else {
+        refreshTrackGrid();
+    }
+}
+
+void refreshHeaderTitles() {
+    if (songSelectMode) {
+        sequencerView.updateSongName("Select Song?");
+        sequencerView.updateSequenceName("");
+        return;
+    }
+
+    Sequence& sequence = sequencePool.current();
+    sequencerView.updateSongName(sequencePool.currentSong().name());
+    sequencerView.updateSequenceName(sequence.name());
+}
+
+void refreshViewFromPool() {
+    Sequence& sequence = sequencePool.current();
+    sequencerView.updateSequenceInfos(sequence.barCount());
+    sequencerView.updateTransportState(transportClock.isPlaying());
+    sequencerView.redrawLastKnob();
+    refreshHeaderTitles();
+    refreshGrid();
 }
 
 void onSequenceChanged() {
@@ -95,7 +138,7 @@ void onPendingChanged(PendingSwitch sw) {
 }
 
 void onTrackMuteChanged(uint8_t trackIndex, bool muted) {
-    if (trackIndex >= 16) {
+    if (songSelectMode || trackIndex >= kGridCellCount) {
         return;
     }
 
@@ -146,6 +189,12 @@ void digitalInCheckCallback() {
     if (pushPrev.isPushed()) {
         sequencePool.requestPrevious(!isPlaying);
     }
+
+    if (pushSong.isPushed()) {
+        songSelectMode = !songSelectMode;
+        refreshHeaderTitles();
+        refreshGrid();
+    }
 }
 
 void analogInCheckCallback() {
@@ -161,16 +210,42 @@ void analogInCheckCallback() {
     knobIndex = (knobIndex + 1) % kKnobCount;
 }
 
+void selectSongFromGrid(uint8_t songIndex) {
+    if (songIndex >= sequencePool.songCount()) {
+        return;
+    }
+
+    const bool now = !transportClock.isPlaying();
+    songSelectMode = false;
+    sequencePool.requestSong(songIndex, now);
+
+    // A queued switch does not change the sequence yet, so restore the track view here.
+    // An immediate switch refreshes the view from onSequenceChanged.
+    if (!now) {
+        refreshHeaderTitles();
+        refreshTrackGrid();
+    }
+}
+
 void muxCallback() {
     mux.readNext();
 
-    Sequence& sequence = sequencePool.current();
     uint16_t pressed = mux.getChangedStates() & mux.getStates();
 
-    for (uint8_t i = 0; pressed; ++i, pressed >>= 1) {
-        if ((pressed & 1) && i < sequence.trackCount()) {
-            SequenceTrack& track = sequence.track(i);
-            track.setMuted(!track.isMuted());
+    if (songSelectMode) {
+        for (uint8_t i = 0; pressed; ++i, pressed >>= 1) {
+            if (pressed & 1) {
+                selectSongFromGrid(i);
+                break;
+            }
+        }
+    } else {
+        Sequence& sequence = sequencePool.current();
+        for (uint8_t i = 0; pressed; ++i, pressed >>= 1) {
+            if ((pressed & 1) && i < sequence.trackCount()) {
+                SequenceTrack& track = sequence.track(i);
+                track.setMuted(!track.isMuted());
+            }
         }
     }
 
