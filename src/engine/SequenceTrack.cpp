@@ -86,6 +86,7 @@ void SequenceTrack::reset()
     muteEvents_.reset();
     std::fill(automationLastSent_.begin(), automationLastSent_.end(), kAutomationNotSent);
     activeNotes_.reset();
+    midiOutputPending_ = 0;
 
     if (midiEffect_ != nullptr) {
         midiEffect_->reset();
@@ -113,6 +114,21 @@ void SequenceTrack::notifyMuteChanged()
     if (onMuteChanged_) {
         onMuteChanged_(trackIndex_, muted_);
     }
+}
+
+void SequenceTrack::markMidiOutput()
+{
+    midiOutputPending_ = 1;
+}
+
+bool SequenceTrack::takeMidiOutput()
+{
+    if (midiOutputPending_ == 0) {
+        return false;
+    }
+
+    midiOutputPending_ = 0;
+    return true;
 }
 
 void SequenceTrack::setFill() {
@@ -167,6 +183,10 @@ void SequenceTrack::startNote(const Note& note, tick_t durationTicks)
             channel_,
             durationTicks,
             *midi_);
+    }
+
+    if (durationTicks > 0) {
+        markMidiOutput();
     }
 }
 
@@ -278,6 +298,7 @@ void SequenceTrack::processControlAutomations(tick_t position, bool loopWrap)
 
         midi_->sendControlChange(channel_, automation.controller, value);
         automationLastSent_[i] = value;
+        markMidiOutput();
     }
 }
 
@@ -288,10 +309,12 @@ void SequenceTrack::processTick(tick_t position, bool loopWrap)
 
     programChanges_.process(position, loopWrap, [this](const ProgramChange& change) {
         midi_->sendProgramChange(channel_, change.program);
+        markMidiOutput();
     });
 
     controlChanges_.process(position, loopWrap, [this](const ControlChange& change) {
         midi_->sendControlChange(channel_, change.controller, change.value);
+        markMidiOutput();
     });
 
     processControlAutomations(position, loopWrap);
@@ -314,8 +337,9 @@ void SequenceTrack::processTick(tick_t position, bool loopWrap)
 
     if (midiEffect_ != nullptr && midi_ != nullptr && !muted_ && pattern_) {
         const tick_t local = position - patternStart_;
-        if (local >= 0 && local < patternLength_) {
-            midiEffect_->processTick(local, channel_, activeNotes_, *midi_);
+        if (local >= 0 && local < patternLength_
+            && midiEffect_->processTick(local, channel_, activeNotes_, *midi_)) {
+            markMidiOutput();
         }
     }
 

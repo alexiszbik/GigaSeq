@@ -9,9 +9,26 @@ MyDisplay::~MyDisplay(void) {
     }
 }
 
+void MyDisplay::blitRows(int16_t y1, int16_t y2) {
+  // Blit full-width horizontal bands: dsi_lcdDrawImage hardcodes
+  // InputOffset = 0, which is only valid when xSize == lcd_x_size (480).
+  // Partial-width blits would skew rows into diagonals.
+  // Source is L8 (1 byte/pixel), DMA2D converts to RGB565 via the CLUT
+  // configured in begin() before writing the RGB565 framebuffer.
+  const uint32_t bh = y2 - y1 + 1;
+  uint8_t*  src = buffer + y1 * WIDTH;
+  uint16_t* dst = (uint16_t*)dsi_getActiveFrameBuffer() + y1 * WIDTH;
+  dsi_lcdDrawImage(src, dst, WIDTH, bh, DMA2D_INPUT_L8);
+}
+
 void MyDisplay::refresh_if_needed() {
   while (1) {
     rtos::ThisThread::flags_wait_any(0x1);
+
+    int16_t urgentY1 = 0, urgentY2 = 0;
+    while (urgentRows.pop(urgentY1, urgentY2)) {
+      blitRows(urgentY1, urgentY2);
+    }
 
     int16_t y1 = 0, y2 = -1;
     bool doDraw = false;
@@ -47,15 +64,7 @@ void MyDisplay::refresh_if_needed() {
     }
 
     if (doDraw) {
-      // Blit full-width horizontal bands: dsi_lcdDrawImage hardcodes
-      // InputOffset = 0, which is only valid when xSize == lcd_x_size (480).
-      // Partial-width blits would skew rows into diagonals.
-      // Source is L8 (1 byte/pixel), DMA2D converts to RGB565 via the CLUT
-      // configured in begin() before writing the RGB565 framebuffer.
-      const uint32_t bh = y2 - y1 + 1;
-      uint8_t*  src = buffer + y1 * WIDTH;
-      uint16_t* dst = (uint16_t*)dsi_getActiveFrameBuffer() + y1 * WIDTH;
-      dsi_lcdDrawImage(src, dst, WIDTH, bh, DMA2D_INPUT_L8);
+      blitRows(y1, y2);
     }
   }
 }
@@ -78,7 +87,7 @@ void MyDisplay::begin() {
 }
 
 void MyDisplay::endWrite() {
-    if (sweepActive || dirty) {
+    if (sweepActive || dirty || !urgentRows.isEmpty()) {
         _refresh_thd->flags_set(0x1);
     }
 }
@@ -237,13 +246,29 @@ void MyDisplay::drawFastRawHLine(int16_t x, int16_t y, int16_t w,
 
 void MyDisplay::fillRect(int16_t x, int16_t y, int16_t w, int16_t h,
                                 uint16_t color) {
+  RawRect raw;
+  if (writeRect(x, y, w, h, color, raw)) {
+    markDirtyRect(raw.x, raw.y, raw.w, raw.h);
+  }
+}
+
+void MyDisplay::fillRectUrgent(int16_t x, int16_t y, int16_t w, int16_t h,
+                                      uint16_t color) {
+  RawRect raw;
+  if (writeRect(x, y, w, h, color, raw)) {
+    urgentRows.push(raw.y, raw.y + raw.h - 1);
+  }
+}
+
+bool MyDisplay::writeRect(int16_t x, int16_t y, int16_t w, int16_t h,
+                                 uint16_t color, RawRect& raw) {
   // Clip to logical viewport (rotation 1: _width=HEIGHT, _height=WIDTH).
-  if (w <= 0 || h <= 0) return;
+  if (w <= 0 || h <= 0) return false;
   if (x < 0) { w += x; x = 0; }
   if (y < 0) { h += y; y = 0; }
   if (x + w > _width)  { w = _width  - x; }
   if (y + h > _height) { h = _height - y; }
-  if (w <= 0 || h <= 0) return;
+  if (w <= 0 || h <= 0) return false;
 
   // Rotation 1: logical (x,y) -> raw (rx, ry) with rx = WIDTH-1-y, ry = x.
   // Logical rect (x,y,w,h) maps to raw rect (rx, ry, w=h, h=w) where
@@ -257,5 +282,6 @@ void MyDisplay::fillRect(int16_t x, int16_t y, int16_t w, int16_t h,
   for (int16_t row = 0; row < rh; row++) {
     memset(buffer + (ry + row) * WIDTH + rx, idx, rw);
   }
-  markDirtyRect(rx, ry, rw, rh);
+  raw = {rx, ry, rw, rh};
+  return true;
 }

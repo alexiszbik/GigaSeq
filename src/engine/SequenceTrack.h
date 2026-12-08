@@ -70,7 +70,11 @@ public:
     void processTick(tick_t position, bool loopWrap);
     void releaseActiveNotes();
 
+    // Set from the clock ISR when this track sends MIDI. Consumed on the main loop.
+    bool takeMidiOutput();
+
 private:
+    void markMidiOutput();
     void startNote(const Note& note, tick_t durationTicks);
     void processPatternTick(tick_t position);
     void processControlAutomations(tick_t position, bool loopWrap);
@@ -85,6 +89,7 @@ private:
     bool muted_ = false;
     bool startMuted_ = false;
     bool isFill_ = false;
+    volatile uint8_t midiOutputPending_ = 0;
 
     MidiInOut* midi_ = nullptr;
     OutMidiRules* outMidiRules_ = nullptr;

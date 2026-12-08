@@ -8,6 +8,8 @@ using Arduino_Video = Arduino_H7_Video;
 #include "dsi.h"
 #include "SDRAM.h"
 
+#include "DirtyRowQueue.h"
+
 class MyDisplay : public Adafruit_GFX {
   public:
     MyDisplay();
@@ -19,6 +21,8 @@ class MyDisplay : public Adafruit_GFX {
     void drawFastVLine(int16_t x, int16_t y, int16_t h, uint16_t color);
     void drawFastHLine(int16_t x, int16_t y, int16_t w, uint16_t color);
     void fillRect(int16_t x, int16_t y, int16_t w, int16_t h, uint16_t color);
+    // Small, time-critical fill: blitted on its own ahead of the regular dirty region.
+    void fillRectUrgent(int16_t x, int16_t y, int16_t w, int16_t h, uint16_t color);
     uint16_t getPixel(int16_t x, int16_t y);
 
     void endWrite();
@@ -34,8 +38,19 @@ class MyDisplay : public Adafruit_GFX {
     uint8_t *buffer = nullptr; ///< L8 indexed raster (0=black, 1=white via CLUT)
 
   private:
+    struct RawRect {
+      int16_t x;
+      int16_t y;
+      int16_t w;
+      int16_t h;
+    };
+
+    bool writeRect(int16_t x, int16_t y, int16_t w, int16_t h, uint16_t color, RawRect& raw);
+    void blitRows(int16_t y1, int16_t y2);
     void markDirty(int16_t x, int16_t y);
     void markDirtyRect(int16_t x, int16_t y, int16_t w, int16_t h);
+
+    DirtyRowQueue urgentRows;
 
     Arduino_Video* display;
     rtos::Thread* _refresh_thd = nullptr;

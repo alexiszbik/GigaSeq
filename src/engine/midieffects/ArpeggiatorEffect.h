@@ -21,7 +21,7 @@ public:
     
     void onSourceNote(const Note& note, tick_t durationTicks, tick_t startTick) override;
 
-    void processTick(
+    bool processTick(
         tick_t tick,
         uint8_t channel,
         ActiveNotePool& activeNotes,

@@ -17,7 +17,8 @@ public:
     virtual void onSourceNote(const Note& note, tick_t durationTicks, tick_t startTick) = 0;
 
     // Called every clock tick within pattern bounds — local is position - patternStart.
-    virtual void processTick(
+    // Returns true when this tick sends MIDI.
+    virtual bool processTick(
         tick_t local,
         uint8_t channel,
         ActiveNotePool& activeNotes,

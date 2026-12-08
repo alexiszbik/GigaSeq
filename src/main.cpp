@@ -73,6 +73,8 @@ void resetTickCounters() {
 }
 
 void refreshTrackGrid() {
+    sequencerView.clearTrackActivity();
+
     Sequence& sequence = sequencePool.current();
     const std::size_t trackCount = sequence.trackCount();
 
@@ -87,6 +89,8 @@ void refreshTrackGrid() {
 }
 
 void refreshSongGrid() {
+    sequencerView.clearTrackActivity();
+
     const std::size_t songCount = sequencePool.songCount();
     const std::size_t currentSong = sequencePool.currentSongIndex();
 
@@ -252,11 +256,30 @@ void muxCallback() {
     mux.clearChangedStates();
 }
 
-void displayCallback() {
-    if (sequencerView.isOverlayActive()) {
-        return;
+void updateTrackActivity(unsigned long nowMs) {
+    Sequence& sequence = sequencePool.current();
+    const std::size_t trackCount = sequence.trackCount();
+
+    for (uint8_t cell = 0; cell < kGridCellCount; ++cell) {
+        if (cell >= trackCount || !sequence.track(cell).takeMidiOutput()) {
+            continue;
+        }
+
+        if (!songSelectMode) {
+            sequencerView.showTrackActivity(cell, sequence.track(cell).isMuted(), nowMs);
+        }
     }
-    sequencerView.processOne();
+
+    if (!songSelectMode) {
+        sequencerView.decayTrackActivity(nowMs);
+    }
+}
+
+void displayCallback() {
+    if (!sequencerView.isOverlayActive()) {
+        sequencerView.processOne();
+    }
+    updateTrackActivity(currentTime);
 }
 
 TimedTask digitalInCheck(20, digitalInCheckCallback);

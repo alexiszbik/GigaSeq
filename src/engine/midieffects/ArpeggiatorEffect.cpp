@@ -48,28 +48,28 @@ uint8_t ArpeggiatorEffect::pitchForStep()
     return note;
 }
 
-void ArpeggiatorEffect::processTick(
+bool ArpeggiatorEffect::processTick(
     tick_t tick,
     uint8_t channel,
     ActiveNotePool& activeNotes,
     MidiInOut& midi)
 {
     if (rootPitch_ == 0) {
-        return;
+        return false;
     }
 
     if (tick < startTick_ || tick - startTick_ > durationTicks_) { //verify bounds
-        return;
+        return false;
     }
 
     const tick_t stepDuration = TickHelper::kOneBarTick4_4 / rate_;
     if (stepDuration == 0 || tick % stepDuration != 0) {
-        return;
+        return false;
     }
 
     const uint8_t pitch = pitchForStep();
     const tick_t noteDuration = stepDuration - 1;
 
     activeNotes.startNote(channel, pitch, velocity_, (noteDuration / 2), midi); //with gate 50% now
-
+    return true;
 }
