@@ -29,6 +29,11 @@ private:
     static void onNoteOff(byte channel, byte note, byte velocity);
     static void onControlChange(byte channel, byte control, byte value);
 
+    // MIDI OUT through a single NPN buffer (e.g. 2N5551) inverts the signal,
+    // so the UART TX line must be inverted to compensate.
+    static constexpr bool kInvertTx = true;
+    static void applyTxInversion();
+
     void write1(uint8_t b);
     void write2(uint8_t b1, uint8_t b2);
     void write3(uint8_t b1, uint8_t b2, uint8_t b3);

@@ -1,5 +1,7 @@
 #include "GigaMidiInOut.h"
 
+#include <stm32h7xx_ll_usart.h>
+
 MIDI_CREATE_INSTANCE(HardwareSerial, Serial1, MIDI);
 
 namespace GigaSeq {
@@ -42,14 +44,23 @@ void GigaMidiInOut::onControlChange(byte channel, byte control, byte value) {
 void GigaMidiInOut::begin(uint8_t channel) {
     instance_ = this;
 
-    Serial1.begin(31250);
-
     MIDI.setHandleNoteOn(onNoteOn);
     MIDI.setHandleNoteOff(onNoteOff);
     MIDI.setHandleControlChange(onControlChange);
 
+    // MIDI.begin() (re)initializes Serial1 at 31250 baud.
     MIDI.begin(channel);
     MIDI.turnThruOff();
+
+    applyTxInversion();
+}
+
+void GigaMidiInOut::applyTxInversion() {
+    // Serial1 is USART1 (TX = D1/PA9). TXINV can only be changed while the USART is disabled.
+    Serial1.flush();
+    LL_USART_Disable(USART1);
+    LL_USART_SetTXPinLevel(USART1, kInvertTx ? LL_USART_TXPIN_LEVEL_INVERTED : LL_USART_TXPIN_LEVEL_STANDARD);
+    LL_USART_Enable(USART1);
 }
 
 void GigaMidiInOut::read() {
