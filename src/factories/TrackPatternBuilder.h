@@ -11,7 +11,7 @@ struct SequenceDesc
     std::vector<std::vector<uint8_t>> notes;
     std::vector<uint8_t> velocities;
     std::vector<uint8_t> durations;
-    double rate = 4;
+    double rate = 4; //number steps per bar
     uint8_t groove = 0;
 };
 

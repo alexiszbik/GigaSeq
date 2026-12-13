@@ -10,6 +10,7 @@
 #include "factories/tired/TiredSong.h"
 #include "factories/friendship/FriendshipSong.h"
 #include "factories/bibimbap/BibimbapSong.h"
+#include "factories/loveriot/LoveRiotSong.h"
 
 #include <cstdio>
 #include <utility>
@@ -513,6 +514,8 @@ void SequencePool::advanceToSong(std::size_t songIndex)
 SequencePool SequencePool::createDefault(MidiInOut& midi, Logger& logger)
 {
     SequencePool pool(midi, logger);
+
+    addLoveriotSong(pool);
 
     addTogetherSong(pool);
     addWaterSong(pool);

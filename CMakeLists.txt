@@ -98,6 +98,11 @@ add_executable(GigaSeq
     src/factories/bibimbap/BibimbapTrackFactory.cpp
     src/factories/bibimbap/BibimbapLedRules.cpp
 
+
+    src/factories/loveriot/LoveriotSequenceFactory.cpp
+    src/factories/loveriot/LoveriotSong.cpp
+    src/factories/loveriot/LoveriotTrackFactory.cpp
+
 )
 
 target_include_directories(GigaSeq PRIVATE src src/engine src/desktop src/const)

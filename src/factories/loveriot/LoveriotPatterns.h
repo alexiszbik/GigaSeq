@@ -1,0 +1,130 @@
+#pragma once
+
+#include "TrackPattern.h"
+#include "LoveriotSamples.h"
+#include "factories/MidiNotes.h"
+
+namespace LoveriotPatterns
+{
+
+constexpr PatternStep kLoveriotArpSteps[] = {
+    {{Loveriot::lrKick}, 127, 1},
+};
+
+MAKE_PATTERN(kLoveriotArp, kLoveriotArpSteps, 16);
+
+
+constexpr PatternStep kLoveriotStrngSteps[] = {
+    {{Loveriot::lrStrng}, 127, 1},
+    {},
+    {},
+    {},
+
+    {},
+    {},
+    {},
+    {}
+};
+
+MAKE_PATTERN(kLoveriotStrng, kLoveriotStrngSteps, 1);
+
+
+constexpr PatternStep kLoveriotCuttedSteps[] = {
+    {{Loveriot::lrCutted}, 127, 1},
+};
+
+MAKE_PATTERN(kLoveriotCutted, kLoveriotCuttedSteps, 1);
+
+
+constexpr PatternStep kLoveriotHatLoopSteps[] = {
+    {{Loveriot::lrTopa}, 127, 1},
+    {},
+    {},
+    {}
+};
+
+MAKE_PATTERN(kLoveriotHatLoop, kLoveriotHatLoopSteps, 1);
+
+
+constexpr PatternStep kLoveriotRimStickSteps[] = {
+    _NO_STEP, _NO_STEP, _NO_STEP, _NO_STEP,
+    STEP(Loveriot::lrRim), _NO_STEP, _NO_STEP, _NO_STEP,
+
+    _NO_STEP, _NO_STEP, _NO_STEP, _NO_STEP,
+    STEP(Loveriot::lrRim), _NO_STEP, _NO_STEP, _NO_STEP,
+
+    _NO_STEP, _NO_STEP, _NO_STEP, _NO_STEP,
+    STEP(Loveriot::lrRim), _NO_STEP, _NO_STEP, _NO_STEP,
+
+    _NO_STEP, _NO_STEP, _NO_STEP, _NO_STEP,
+    STEP(Loveriot::lrRim), _NO_STEP, _NO_STEP, _NO_STEP,
+
+    _NO_STEP, _NO_STEP, _NO_STEP, _NO_STEP,
+    STEP(Loveriot::lrRim), _NO_STEP, _NO_STEP, _NO_STEP,
+
+    _NO_STEP, _NO_STEP, _NO_STEP, _NO_STEP,
+    STEP(Loveriot::lrRim), _NO_STEP, _NO_STEP, _NO_STEP,
+
+    _NO_STEP, _NO_STEP, _NO_STEP, _NO_STEP,
+    STEP(Loveriot::lrRim), _NO_STEP, _NO_STEP, _NO_STEP,
+
+    _NO_STEP, _NO_STEP, _NO_STEP, _NO_STEP,
+    STEP(Loveriot::lrRim), _NO_STEP, _NO_STEP, STEP(Loveriot::lrStick),
+};
+
+MAKE_PATTERN(kLoveriotRimStick, kLoveriotRimStickSteps, 16);
+
+
+constexpr PatternStep kLoveriotClapSteps[] = {
+    _NO_STEP, _NO_STEP, _NO_STEP, _NO_STEP,
+    _NO_STEP, _NO_STEP, _NO_STEP, _NO_STEP,
+
+    _NO_STEP, STEP(Loveriot::lrClap), _NO_STEP, _NO_STEP,
+    _NO_STEP, _NO_STEP, _NO_STEP, _NO_STEP,
+};
+
+MAKE_PATTERN(kLoveriotClap, kLoveriotClapSteps, 8);
+
+
+constexpr PatternStep kLoveriotModSeqSteps[] = {
+    {{Loveriot::lrModseq}, 127, 1}, {}
+};
+
+MAKE_PATTERN(kLoveriotModSeq, kLoveriotModSeqSteps, 1);
+
+
+constexpr PatternStep kLoveriotStereoHatLoopSteps[] = {
+    {{Loveriot::lrHatstereoloop}, 127, 1}, {}, {}, {}
+};
+
+MAKE_PATTERN(kLoveriotStereoHatLoop, kLoveriotStereoHatLoopSteps, 1);
+
+
+constexpr PatternStep kLoveriotDiscoSteps[] = {
+    {{Loveriot::lrDisco}, 127, 1},
+    {}
+};
+
+MAKE_PATTERN(kLoveriotDisco, kLoveriotDiscoSteps, 1);
+
+
+constexpr PatternStep kLoveriotDiscoDrumSteps[] = {
+    {{Loveriot::lrDiscodrstereo}, 127, 1},
+    {}
+};
+
+MAKE_PATTERN(kLoveriotDiscoDrum, kLoveriotDiscoDrumSteps, 1);
+
+
+#define _DUH \
+STEP(Loveriot::lrDuh1), _NO_STEP, STEP(Loveriot::lrDuh2), _NO_STEP, \
+STEP(Loveriot::lrDuh3), STEP(Loveriot::lrDuh2), _NO_STEP
+
+constexpr PatternStep kLoveriotDuhVoiceSteps[] = {
+    _NO_STEP, _NO_STEP, _DUH, _DUH, _DUH, _DUH, STEP(Loveriot::lrDuh1), _NO_STEP, STEP(Loveriot::lrDuh2), _NO_STEP,
+    _DUH, _DUH, _DUH, _DUH, STEP(Loveriot::lrDuh1), _NO_STEP, 
+};
+
+MAKE_PATTERN(kLoveriotDuhVoice, kLoveriotDuhVoiceSteps, 16);
+
+} // namespace LoveriotPatterns
