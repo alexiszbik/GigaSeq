@@ -110,10 +110,9 @@ MAKE_PATTERN(kLoveriotDisco, kLoveriotDiscoSteps, 1);
 
 constexpr PatternStep kLoveriotDiscoDrumSteps[] = {
     {{Loveriot::lrDiscodrstereo}, 127, 1},
-    {}
 };
 
-MAKE_PATTERN(kLoveriotDiscoDrum, kLoveriotDiscoDrumSteps, 1);
+MAKE_PATTERN(kLoveriotDiscoDrum, kLoveriotDiscoDrumSteps, 2);
 
 
 #define _DUH \
@@ -126,5 +125,43 @@ constexpr PatternStep kLoveriotDuhVoiceSteps[] = {
 };
 
 MAKE_PATTERN(kLoveriotDuhVoice, kLoveriotDuhVoiceSteps, 16);
+
+#undef _DUH
+
+#define _SYNTH_PATTERN \
+STEP(Dd3), _NO_STEP, STEP(D3), _NO_STEP, \
+STEP(Cd3), STEP(D3), _NO_STEP
+
+constexpr PatternStep kLoveriotSynthSteps[] = {
+    _NO_STEP, _NO_STEP, _SYNTH_PATTERN, _SYNTH_PATTERN, _SYNTH_PATTERN, _SYNTH_PATTERN, STEP(Dd3), _NO_STEP, STEP(D3), _NO_STEP,
+    _SYNTH_PATTERN, _SYNTH_PATTERN, _SYNTH_PATTERN, _SYNTH_PATTERN, STEP(Dd3), _NO_STEP, 
+};
+
+MAKE_PATTERN(kLoveriotSynth, kLoveriotSynthSteps, 16);
+
+
+constexpr PatternStep kLoveriotBassSteps[] = {
+    _NO_STEP, STEP(D2), _NO_STEP, _NO_STEP,
+    STEP(D2), _NO_STEP, _NO_STEP, STEP(D2), 
+    _NO_STEP, _NO_STEP, STEP(D2), _NO_STEP, 
+    _NO_STEP, STEP(D2), _NO_STEP, _NO_STEP, 
+
+    STEP(D2), _NO_STEP, _NO_STEP, STEP(D2), 
+    _NO_STEP, _NO_STEP, STEP(D2), _NO_STEP, 
+    _NO_STEP, STEP(D2), _NO_STEP, _NO_STEP, 
+    STEP(D2), _NO_STEP, _NO_STEP, STEP(D2), 
+    
+    _NO_STEP, _NO_STEP, STEP(D2), _NO_STEP, 
+    _NO_STEP, STEP(D2), _NO_STEP, _NO_STEP, 
+    STEP(D2), _NO_STEP, _NO_STEP, STEP(D2), 
+    _NO_STEP, _NO_STEP, STEP(D2), _NO_STEP, 
+    
+    _NO_STEP, STEP(D2), _NO_STEP, _NO_STEP, 
+    STEP(D2), _NO_STEP, _NO_STEP, STEP(D2), 
+    _NO_STEP, _NO_STEP, STEP(D2), _NO_STEP, 
+    _NO_STEP, STEP(D2), _NO_STEP, _NO_STEP
+};
+
+MAKE_PATTERN(kLoveriotBass, kLoveriotBassSteps, 16);
 
 } // namespace LoveriotPatterns

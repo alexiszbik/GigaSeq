@@ -18,6 +18,7 @@ public:
     void sendNoteOff(uint8_t note, uint8_t velocity, uint8_t channel);
     void sendControlChange(uint8_t channel, uint8_t controller, uint8_t value);
     void sendProgramChange(uint8_t channel, uint8_t program);
+    void sendPitchBend(uint8_t channel, uint16_t value);
     void sendClock();
     void sendStart();
     void sendStop();

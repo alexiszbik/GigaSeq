@@ -12,7 +12,6 @@ void addLoveriotSong(SequencePool& pool)
     Song song("Loveriot", 9);
     const Builder sequences[] = {
         LoveriotSequenceFactory::loveriotIntro,
-  
     };
 
     for (Builder builder : sequences) {

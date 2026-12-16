@@ -81,3 +81,11 @@ void VirtualMidiSender::sendMessage(const std::vector<uint8_t>& message)
         throw std::runtime_error("MIDI send failed: " + error.getMessage());
     }
 }
+
+void VirtualMidiSender::sendPitchBend(uint8_t channel, uint16_t value)
+{
+    sendMessage({
+        static_cast<uint8_t>(0xE0 | (channel & 0x0F)),
+        static_cast<uint8_t>(value & 0x7F),
+        static_cast<uint8_t>((value >> 7) & 0x7F) });
+}

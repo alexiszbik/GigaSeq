@@ -6,5 +6,4 @@ class LoveriotSequenceFactory
 {
 public:
     static Sequence loveriotIntro();
-
 };

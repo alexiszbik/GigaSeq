@@ -23,10 +23,15 @@ Sequence LoveriotSequenceFactory::loveriotIntro()
             LoveriotTrackFactory::loveriotModSeq,
             LoveriotTrackFactory::loveriotStereoHatLoop,
             LoveriotTrackFactory::loveriotDuhVoice,
+            LoveriotTrackFactory::loveriotSynth,
+            LoveriotTrackFactory::loveriotBass,
             track(LoveriotTrackFactory::loveriotDisco).muted(),
             track(LoveriotTrackFactory::loveriotDiscoDrum).muted(),
             track(LoveriotTrackFactory::loveriotTriangle).muted(),
             track(LoveriotTrackFactory::loveriotCyril).muted(),
+            track(SequenceTrackFactory::polySynth)
+                .withProgramChange(PolySynth::kLoveRiotPluck),
         });
     return seq;
 }
+

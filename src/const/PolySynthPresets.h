@@ -20,6 +20,8 @@ _POLY_PRESET(Closer, 12);
 _POLY_PRESET(FriendshipBass, 13);
 _POLY_PRESET(FantasyChords, 16);
 
+_POLY_PRESET(LoveRiotPluck, 17);
+
 
 // Synth part
 _POLY_CC(PlayMode, 10);

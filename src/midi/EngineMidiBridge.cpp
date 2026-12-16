@@ -29,3 +29,7 @@ void EngineMidiBridge::sendControlChange(uint8_t channel, uint8_t controller, ui
 void EngineMidiBridge::sendProgramChange(uint8_t channel, uint8_t program) {
     midi_.sendProgramChange(channel, program);
 }
+
+void EngineMidiBridge::sendPitchBend(uint8_t channel, uint16_t value) {
+    midi_.sendPitchBend(channel, value);
+}

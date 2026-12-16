@@ -58,7 +58,7 @@ void SequenceTrack::addControlAutomation(
         startValue,
         endValue,
     });
-    automationLastSent_.push_back(kAutomationNotSent);
+    ccAutomationLastSent_.push_back(kAutomationNotSent);
 }
 
 void SequenceTrack::addProgramChange(const ProgramChange& change)
@@ -69,6 +69,12 @@ void SequenceTrack::addProgramChange(const ProgramChange& change)
 void SequenceTrack::addMuteEvent(const MuteEvent& event)
 {
     muteEvents_.add(event);
+}
+
+void SequenceTrack::addPitchBend(const PitchBend& pb) 
+{
+    hasPitchBends = true;
+    pitchBends_.add(pb);
 }
 
 void SequenceTrack::setPattern(const TrackPattern& pattern, tick_t lengthInTicks, tick_t startInTicks)
@@ -84,8 +90,9 @@ void SequenceTrack::reset()
     controlChanges_.reset();
     programChanges_.reset();
     muteEvents_.reset();
-    std::fill(automationLastSent_.begin(), automationLastSent_.end(), kAutomationNotSent);
+    std::fill(ccAutomationLastSent_.begin(), ccAutomationLastSent_.end(), kAutomationNotSent);
     activeNotes_.reset();
+    pitchBends_.reset();
     midiOutputPending_ = 0;
 
     if (midiEffect_ != nullptr) {
@@ -155,7 +162,8 @@ void SequenceTrack::setMuted(bool muted)
         controlChanges_.reset();
         programChanges_.reset();
         muteEvents_.reset();
-        std::fill(automationLastSent_.begin(), automationLastSent_.end(), kAutomationNotSent);
+        pitchBends_.reset();
+        std::fill(ccAutomationLastSent_.begin(), ccAutomationLastSent_.end(), kAutomationNotSent);
     }
 
     notifyMuteChanged();
@@ -281,7 +289,7 @@ void SequenceTrack::processControlAutomations(tick_t position, bool loopWrap)
     }
 
     if (loopWrap) {
-        std::fill(automationLastSent_.begin(), automationLastSent_.end(), kAutomationNotSent);
+        std::fill(ccAutomationLastSent_.begin(), ccAutomationLastSent_.end(), kAutomationNotSent);
     }
 
     for (std::size_t i = 0; i < controlAutomations_.size(); ++i) {
@@ -292,12 +300,12 @@ void SequenceTrack::processControlAutomations(tick_t position, bool loopWrap)
         }
 
         const uint8_t value = automationValueAt(automation, position);
-        if (automationLastSent_[i] == value) {
+        if (ccAutomationLastSent_[i] == value) {
             continue;
         }
 
         midi_->sendControlChange(channel_, automation.controller, value);
-        automationLastSent_[i] = value;
+        ccAutomationLastSent_[i] = value;
         markMidiOutput();
     }
 }
@@ -322,6 +330,19 @@ void SequenceTrack::processTick(tick_t position, bool loopWrap)
     muteEvents_.process(position, loopWrap, [this](const MuteEvent& e) {
         setMuted(e.mute);
     });
+
+    if (!hasPitchBends) {
+        if (position == 0) {
+            midi_->sendPitchBend(channel_, 8192);
+        }
+    } else { 
+        pitchBends_.process(position, loopWrap, [this](const PitchBend& e) {
+            midi_->sendPitchBend(channel_, e.value);
+            markMidiOutput();
+        });
+    }
+
+
 
     notes_.process(position, loopWrap, [this](const ScheduledNote& scheduledNote) {
         if (!muted_) {

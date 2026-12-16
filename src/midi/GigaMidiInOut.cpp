@@ -102,6 +102,15 @@ void GigaMidiInOut::sendProgramChange(uint8_t channel, uint8_t program) {
     queue_.push(e);
 }
 
+void GigaMidiInOut::sendPitchBend(uint8_t channel, uint16_t value) {
+    MidiEvent e;
+    e.type = MidiEventType::PitchBend;
+    e.channel = channel;
+    e.data1 = value & 0x7F;         // LSB
+    e.data2 = (value >> 7) & 0x7F;  // MSB
+    queue_.push(e);
+}
+
 void GigaMidiInOut::sendClock() {
     MidiEvent e;
     e.type = MidiEventType::Clock;
@@ -152,6 +161,9 @@ bool GigaMidiInOut::flush() {
                 break;
             case MidiEventType::ProgramChange:
                 write2(0xC0 | statusChannel, e.data1);
+                break;
+            case MidiEventType::PitchBend:
+                write3(0xE0 | statusChannel, e.data1, e.data2);
                 break;
             case MidiEventType::Clock:
                 write1(0xF8);

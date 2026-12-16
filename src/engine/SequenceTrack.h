@@ -3,6 +3,7 @@
 #include "ActiveNotePool.h"
 #include "ControlAutomation.h"
 #include "ControlChange.h"
+#include "PitchBend.h"
 #include "midieffects/MidiEffect.h"
 #include "MidiInOut.h"
 #include "MuteEvent.h"
@@ -56,6 +57,7 @@ public:
 
     void addProgramChange(const ProgramChange& change);
     void addMuteEvent(const MuteEvent& event);
+    void addPitchBend(const PitchBend& pb);
 
     void setPattern(const TrackPattern& pattern, tick_t lengthInTicks, tick_t startInTicks);
     bool hasPattern() const noexcept { return pattern_ != nullptr; }
@@ -71,7 +73,7 @@ public:
     void releaseActiveNotes();
 
     // Set from the clock ISR when this track sends MIDI. Consumed on the main loop.
-    bool takeMidiOutput();
+    bool takeMidiOutput(); //TODO ; rename this function to reflect its UI usage
 
 private:
     void markMidiOutput();
@@ -89,6 +91,7 @@ private:
     bool muted_ = false;
     bool startMuted_ = false;
     bool isFill_ = false;
+    bool hasPitchBends = false;
     volatile uint8_t midiOutputPending_ = 0;
 
     MidiInOut* midi_ = nullptr;
@@ -103,8 +106,10 @@ private:
 
     TimedEventList<ScheduledNote> notes_;
     TimedEventList<ControlChange> controlChanges_;
-    std::vector<ControlAutomation> controlAutomations_;
-    std::vector<uint8_t> automationLastSent_;
     TimedEventList<ProgramChange> programChanges_;
+    TimedEventList<PitchBend> pitchBends_;
     TimedEventList<MuteEvent> muteEvents_;
+
+    std::vector<ControlAutomation> controlAutomations_;
+    std::vector<uint8_t> ccAutomationLastSent_;
 };

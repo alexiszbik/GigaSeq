@@ -97,3 +97,15 @@ SequenceTrack LoveriotTrackFactory::loveriotDuhVoice(tick_t lengthInTicks, tick_
     track.setPattern(LoveriotPatterns::kLoveriotDuhVoice, lengthInTicks, startInTicks);
     return track;
 }
+
+SequenceTrack LoveriotTrackFactory::loveriotSynth(tick_t lengthInTicks, tick_t startInTicks) {
+    SequenceTrack track("Synth", MidiChannel::kPoly);
+    track.setPattern(LoveriotPatterns::kLoveriotSynth, lengthInTicks, startInTicks);
+    return track;
+}
+
+SequenceTrack LoveriotTrackFactory::loveriotBass(tick_t lengthInTicks, tick_t startInTicks) {
+    SequenceTrack track("Bass", MidiChannel::kBass);
+    track.setPattern(LoveriotPatterns::kLoveriotBass, lengthInTicks, startInTicks);
+    return track;
+}

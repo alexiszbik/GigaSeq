@@ -14,6 +14,7 @@ public:
     void sendNoteOff(uint8_t channel, uint8_t note, uint8_t velocity) override;
     void sendControlChange(uint8_t channel, uint8_t controller, uint8_t value) override;
     void sendProgramChange(uint8_t channel, uint8_t program) override;
+    void sendPitchBend(uint8_t channel, uint16_t value) override;
 
 private:
     GigaSeq::GigaMidiInOut& midi_;

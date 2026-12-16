@@ -17,4 +17,6 @@ public:
     static SequenceTrack loveriotTriangle(tick_t lengthInTicks, tick_t startInTicks);
     static SequenceTrack loveriotCyril(tick_t lengthInTicks, tick_t startInTicks);
     static SequenceTrack loveriotDuhVoice(tick_t lengthInTicks, tick_t startInTicks);
+    static SequenceTrack loveriotSynth(tick_t lengthInTicks, tick_t startInTicks);
+    static SequenceTrack loveriotBass(tick_t lengthInTicks, tick_t startInTicks);
 };

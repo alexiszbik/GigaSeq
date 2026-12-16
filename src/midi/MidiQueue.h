@@ -8,6 +8,7 @@ enum class MidiEventType : uint8_t
     NoteOff,
     ControlChange,
     ProgramChange,
+    PitchBend,
     Clock,
     Start,
     Stop
