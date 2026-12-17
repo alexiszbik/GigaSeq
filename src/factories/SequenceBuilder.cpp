@@ -47,6 +47,12 @@ Sequence buildSequence(
                 automation.startValue,
                 automation.endValue);
         }
+        for (const PitchBend& pb : spec.pitchBends()) {
+            t.addPitchBend(pb);
+        }
+        for (const PitchBendAutomation& automation : spec.pitchBendAutomations()) {
+            t.addPitchBendAutomation(automation);
+        }
         for (const MuteEvent& event : spec.muteEvents()) {
             t.addMuteEvent(event);
         }

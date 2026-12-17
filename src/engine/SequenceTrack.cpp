@@ -1,7 +1,5 @@
 #include "SequenceTrack.h"
 
-#include <algorithm>
-#include <cstddef>
 #include <stdexcept>
 
 SequenceTrack::SequenceTrack(const char* name, uint8_t channel)
@@ -47,18 +45,13 @@ void SequenceTrack::addControlAutomation(
     uint8_t startValue,
     uint8_t endValue)
 {
-    if (startTick > endTick) {
-        return;
-    }
-
-    controlAutomations_.push_back({
+    controlAutomations_.add({
         startTick,
         endTick,
         controller,
         startValue,
         endValue,
     });
-    ccAutomationLastSent_.push_back(kAutomationNotSent);
 }
 
 void SequenceTrack::addProgramChange(const ProgramChange& change)
@@ -77,6 +70,12 @@ void SequenceTrack::addPitchBend(const PitchBend& pb)
     pitchBends_.add(pb);
 }
 
+void SequenceTrack::addPitchBendAutomation(const PitchBendAutomation& automation)
+{
+    hasPitchBends = true;
+    pitchBendAutomations_.add(automation);
+}
+
 void SequenceTrack::setPattern(const TrackPattern& pattern, tick_t lengthInTicks, tick_t startInTicks)
 {
     pattern_ = &pattern;
@@ -90,7 +89,8 @@ void SequenceTrack::reset()
     controlChanges_.reset();
     programChanges_.reset();
     muteEvents_.reset();
-    std::fill(ccAutomationLastSent_.begin(), ccAutomationLastSent_.end(), kAutomationNotSent);
+    controlAutomations_.reset();
+    pitchBendAutomations_.reset();
     activeNotes_.reset();
     pitchBends_.reset();
     midiOutputPending_ = 0;
@@ -163,7 +163,8 @@ void SequenceTrack::setMuted(bool muted)
         programChanges_.reset();
         muteEvents_.reset();
         pitchBends_.reset();
-        std::fill(ccAutomationLastSent_.begin(), ccAutomationLastSent_.end(), kAutomationNotSent);
+        controlAutomations_.reset();
+        pitchBendAutomations_.reset();
     }
 
     notifyMuteChanged();
@@ -282,34 +283,6 @@ void SequenceTrack::processPatternTick(tick_t position)
     }
 }
 
-void SequenceTrack::processControlAutomations(tick_t position, bool loopWrap)
-{
-    if (controlAutomations_.empty()) {
-        return;
-    }
-
-    if (loopWrap) {
-        std::fill(ccAutomationLastSent_.begin(), ccAutomationLastSent_.end(), kAutomationNotSent);
-    }
-
-    for (std::size_t i = 0; i < controlAutomations_.size(); ++i) {
-        const ControlAutomation& automation = controlAutomations_[i];
-
-        if (position < automation.startTick || position > automation.endTick) {
-            continue;
-        }
-
-        const uint8_t value = automationValueAt(automation, position);
-        if (ccAutomationLastSent_[i] == value) {
-            continue;
-        }
-
-        midi_->sendControlChange(channel_, automation.controller, value);
-        ccAutomationLastSent_[i] = value;
-        markMidiOutput();
-    }
-}
-
 void SequenceTrack::processTick(tick_t position, bool loopWrap)
 {
     // we will just mute the notes, control changes & program changes will not be affected
@@ -325,7 +298,10 @@ void SequenceTrack::processTick(tick_t position, bool loopWrap)
         markMidiOutput();
     });
 
-    processControlAutomations(position, loopWrap);
+    controlAutomations_.process(position, loopWrap, [this](const ControlAutomation& automation, uint8_t value) {
+        midi_->sendControlChange(channel_, automation.controller, value);
+        markMidiOutput();
+    });
 
     muteEvents_.process(position, loopWrap, [this](const MuteEvent& e) {
         setMuted(e.mute);
@@ -338,6 +314,11 @@ void SequenceTrack::processTick(tick_t position, bool loopWrap)
     } else { 
         pitchBends_.process(position, loopWrap, [this](const PitchBend& e) {
             midi_->sendPitchBend(channel_, e.value);
+            markMidiOutput();
+        });
+
+        pitchBendAutomations_.process(position, loopWrap, [this](const PitchBendAutomation&, uint16_t value) {
+            midi_->sendPitchBend(channel_, value);
             markMidiOutput();
         });
     }

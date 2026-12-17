@@ -107,5 +107,19 @@ SequenceTrack LoveriotTrackFactory::loveriotSynth(tick_t lengthInTicks, tick_t s
 SequenceTrack LoveriotTrackFactory::loveriotBass(tick_t lengthInTicks, tick_t startInTicks) {
     SequenceTrack track("Bass", MidiChannel::kBass);
     track.setPattern(LoveriotPatterns::kLoveriotBass, lengthInTicks, startInTicks);
+    track.addPitchBend({0, pitchBendValue(0)});
+
+    uint8_t barCount = lengthInTicks/TickHelper::kOneBarTick4_4;
+
+    for (uint8_t bar = 0; bar < barCount; bar = bar + 8) {
+        tick_t eightBars = (bar + 1) * 8 * TickHelper::TickHelper::kOneBarTick4_4;
+        tick_t pbStart = eightBars - TICK(1);
+        tick_t pbClimax = eightBars - TICK(0,2);
+        tick_t pbEnd = eightBars;
+        track.addPitchBendAutomation({pbStart, pbClimax, pitchBendValue(0), pitchBendValue(0.4)});
+        track.addPitchBendAutomation({pbClimax, pbEnd, pitchBendValue(0.4), pitchBendValue(0)});
+
+    }
+
     return track;
 }

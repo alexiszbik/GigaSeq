@@ -1,9 +1,11 @@
 #pragma once
 
 #include "ActiveNotePool.h"
+#include "AutomationList.h"
 #include "ControlAutomation.h"
 #include "ControlChange.h"
 #include "PitchBend.h"
+#include "PitchBendAutomation.h"
 #include "midieffects/MidiEffect.h"
 #include "MidiInOut.h"
 #include "MuteEvent.h"
@@ -15,7 +17,6 @@
 #include "TrackPattern.h"
 
 #include <cstdint>
-#include <vector>
 
 using MuteChangedCallback = void (*)(uint8_t trackIndex, bool muted);
 
@@ -58,6 +59,7 @@ public:
     void addProgramChange(const ProgramChange& change);
     void addMuteEvent(const MuteEvent& event);
     void addPitchBend(const PitchBend& pb);
+    void addPitchBendAutomation(const PitchBendAutomation& automation);
 
     void setPattern(const TrackPattern& pattern, tick_t lengthInTicks, tick_t startInTicks);
     bool hasPattern() const noexcept { return pattern_ != nullptr; }
@@ -79,7 +81,6 @@ private:
     void markMidiOutput();
     void startNote(const Note& note, tick_t durationTicks);
     void processPatternTick(tick_t position);
-    void processControlAutomations(tick_t position, bool loopWrap);
     void notifyMuteChanged();
 
     ActiveNotePool activeNotes_;
@@ -110,6 +111,6 @@ private:
     TimedEventList<PitchBend> pitchBends_;
     TimedEventList<MuteEvent> muteEvents_;
 
-    std::vector<ControlAutomation> controlAutomations_;
-    std::vector<uint8_t> ccAutomationLastSent_;
+    AutomationList<ControlAutomation> controlAutomations_;
+    AutomationList<PitchBendAutomation> pitchBendAutomations_;
 };

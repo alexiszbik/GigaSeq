@@ -29,6 +29,27 @@ TrackSpec& TrackSpec::withAutomation(
     return *this;
 }
 
+TrackSpec& TrackSpec::withPitchBend(double bend, tick_t tick)
+{
+    pitchBends_.push_back({ tick, pitchBendValue(bend) });
+    return *this;
+}
+
+TrackSpec& TrackSpec::withPitchBendAutomation(
+    tick_t startTick,
+    tick_t endTick,
+    double startBend,
+    double endBend)
+{
+    pitchBendAutomations_.push_back({
+        startTick,
+        endTick,
+        pitchBendValue(startBend),
+        pitchBendValue(endBend),
+    });
+    return *this;
+}
+
 TrackSpec& TrackSpec::withMuteEvent(tick_t tick, bool mute)
 {
     muteEvents_.push_back({ tick, mute });

@@ -5,6 +5,8 @@
 #include "midieffects/MidiEffect.h"
 #include "MuteEvent.h"
 #include "Note.h"
+#include "PitchBend.h"
+#include "PitchBendAutomation.h"
 #include "ProgramChange.h"
 #include "SequenceTrack.h"
 #include "Tick.h"
@@ -40,6 +42,13 @@ public:
         uint8_t controller,
         uint8_t startValue,
         uint8_t endValue);
+    // Pitch bend values go from -1.0 (full down) to 1.0 (full up), 0.0 is the center.
+    TrackSpec& withPitchBend(double bend, tick_t tick = 0);
+    TrackSpec& withPitchBendAutomation(
+        tick_t startTick,
+        tick_t endTick,
+        double startBend,
+        double endBend);
     TrackSpec& withMuteEvent(tick_t tick, bool mute = true);
     TrackSpec& withNote(uint8_t pitch, uint8_t velocity = 127, tick_t tick = 0, tick_t duration = TickHelper::kStepLen);
     TrackSpec& withNotes(std::vector<uint8_t> pitches, uint8_t velocity = 127, tick_t tick = 0, tick_t duration = TickHelper::kStepLen);
@@ -54,6 +63,8 @@ public:
     const std::vector<ProgramChange>& programChanges() const noexcept { return programChanges_; }
     const std::vector<ControlChange>& controlChanges() const noexcept { return controlChanges_; }
     const std::vector<ControlAutomation>& controlAutomations() const noexcept { return controlAutomations_; }
+    const std::vector<PitchBend>& pitchBends() const noexcept { return pitchBends_; }
+    const std::vector<PitchBendAutomation>& pitchBendAutomations() const noexcept { return pitchBendAutomations_; }
     const std::vector<MuteEvent>& muteEvents() const noexcept { return muteEvents_; }
     const std::vector<ScheduledNote>& notes() const noexcept { return notes_; }
     bool isFill() const noexcept { return isFill_; }
@@ -71,6 +82,8 @@ private:
     std::vector<ProgramChange> programChanges_;
     std::vector<ControlChange> controlChanges_;
     std::vector<ControlAutomation> controlAutomations_;
+    std::vector<PitchBend> pitchBends_;
+    std::vector<PitchBendAutomation> pitchBendAutomations_;
     std::vector<MuteEvent> muteEvents_;
     std::vector<ScheduledNote> notes_;
     bool isFill_ = false;
