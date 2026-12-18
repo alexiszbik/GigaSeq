@@ -62,6 +62,7 @@ Sequence LoveriotSequenceFactory::loveriotClimaxA()
             track(LoveriotTrackFactory::loveriotDuhVoice).withLength(len),
             LoveriotTrackFactory::loveriotSynth,
             LoveriotTrackFactory::loveriotHuhVoice,
+            track(SequenceTrackFactory::modularA).withCC(ModularA::kGlobalMute_cc, ON, len)
         });
     return seq;
 }
@@ -85,16 +86,25 @@ Sequence LoveriotSequenceFactory::loveriotDiscoPart()
             track(LoveriotTrackFactory::loveriotTriangle).muted(),
             track(LoveriotTrackFactory::loveriotModSeq).muted(),
             track(LoveriotTrackFactory::loveriotCyril).muted(),
+            track(LoveriotTrackFactory::loveriotSynth).muted(),
+            track(SequenceTrackFactory::modularA).withCC(ModularA::kGlobalMute_cc, OFF)
         });
     return seq;
 }
 
 Sequence LoveriotSequenceFactory::loveriotFinalDrop()
 {
+    tick_t dropTime = TICK(15,2);
     Sequence seq = buildSequence(
-        8, 4, 0, "FinalDrop", songTempo, true,
+        16, 4, 0, "FinalDrop", songTempo, false,
         {
-            SequenceTrackFactory::kickFour,
+            track(LoveriotTrackFactory::loveriotSynthBreak).withLength(dropTime),
+            track(SequenceTrackFactory::modularA)
+                .withCC(ModularA::kGlobalMute_cc, ON)
+                .withCC(ModularA::kGlobalMute_cc, OFF, TICK(8)),
+            track(LoveriotTrackFactory::loveriotModSeq).withStart(TICK(8)),
+            LoveriotTrackFactory::loveriotDisco,
+            LoveriotTrackFactory::loveriotSnareRoll,
         });
     return seq;
 }
@@ -104,7 +114,17 @@ Sequence LoveriotSequenceFactory::loveriotClimaxB()
     Sequence seq = buildSequence(
         8, 4, 0, "ClimaxB", songTempo, true,
         {
-            LoveriotTrackFactory::loveriotDetunedSynth,
+            SequenceTrackFactory::kickFour,
+            LoveriotTrackFactory::loveriotStrng,
+            LoveriotTrackFactory::loveriotHatLoop,
+            LoveriotTrackFactory::loveriotRimStick,
+            LoveriotTrackFactory::loveriotCutted,
+            LoveriotTrackFactory::loveriotClap,
+            LoveriotTrackFactory::loveriotBass,
+            LoveriotTrackFactory::loveriotModSeq,
+            LoveriotTrackFactory::loveriotDiscoDrum,
+            LoveriotTrackFactory::loveriotDisco,
+
         });
     return seq;
 }

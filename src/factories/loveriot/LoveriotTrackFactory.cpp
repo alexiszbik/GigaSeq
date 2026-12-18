@@ -158,3 +158,19 @@ SequenceTrack LoveriotTrackFactory::loveriotDuhVoiceB(tick_t lengthInTicks, tick
     track.setPattern(LoveriotPatterns::kLoveriotDuhVoiceB, lengthInTicks, startInTicks);
     return track;
 }
+
+SequenceTrack LoveriotTrackFactory::loveriotSynthBreak(tick_t lengthInTicks, tick_t startInTicks) {
+    SequenceTrack track("SynthBreak", MidiChannel::kPoly);
+    track.setPattern(LoveriotPatterns::kLoveriotSynthBreak, lengthInTicks, startInTicks);
+    return track;
+}
+
+SequenceTrack LoveriotTrackFactory::loveriotSnareRoll(tick_t lengthInTicks, tick_t startInTicks) {
+    SequenceTrack track("SnareRoll", MidiChannel::kSampler);
+
+    uint8_t snare = Loveriot::lrSnare;
+    makeRoll(track, {snare},  TICK(7), TICK(8), 60, 120);
+    makeRoll(track, {snare},  TICK(0,2), TICK(15), 120, 127, {{1}}, 32);
+
+    return track;
+}

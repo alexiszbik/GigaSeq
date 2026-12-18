@@ -124,8 +124,8 @@ STEP(Dd3), _NO_STEP, STEP(D3), _NO_STEP, \
 STEP(Cd3), STEP(D3), _NO_STEP
 
 constexpr PatternStep kLoveriotSynthSteps[] = {
-    _NO_STEP, _NO_STEP, _SYNTH_PATTERN, _SYNTH_PATTERN, _SYNTH_PATTERN, _SYNTH_PATTERN, STEP(Dd3), _NO_STEP, STEP(D3), _NO_STEP,
-    _SYNTH_PATTERN, _SYNTH_PATTERN, _SYNTH_PATTERN, _SYNTH_PATTERN, STEP(Dd3), _NO_STEP, 
+    _NO_STEP, _NO_STEP, _SYNTH_PATTERN, _SYNTH_PATTERN, _SYNTH_PATTERN, _SYNTH_PATTERN, _NO_STEP, _NO_STEP, _NO_STEP, _NO_STEP,
+    _SYNTH_PATTERN, _SYNTH_PATTERN, _SYNTH_PATTERN, _SYNTH_PATTERN, _NO_STEP, _NO_STEP, 
 };
 
 MAKE_PATTERN(kLoveriotSynth, kLoveriotSynthSteps, 16);
@@ -173,6 +173,13 @@ constexpr PatternStep kLoveriotDuhVoiceBSteps[] = {
 };
 
 MAKE_PATTERN(kLoveriotDuhVoiceB, kLoveriotDuhVoiceBSteps, 16);
+
+
+constexpr PatternStep kLoveriotSynthBreakSteps[] = {
+    STEP(D3), _NO_STEP, _SYNTH_PATTERN, _SYNTH_PATTERN, _SYNTH_PATTERN, _SYNTH_PATTERN, STEP(Dd3), _NO_STEP
+};
+
+MAKE_PATTERN(kLoveriotSynthBreak, kLoveriotSynthBreakSteps, 16);
 
 } // namespace LoveriotPatterns
 

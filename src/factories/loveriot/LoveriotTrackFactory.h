@@ -25,4 +25,6 @@ public:
     static SequenceTrack loveriotDuhVoiceB(tick_t lengthInTicks, tick_t startInTicks);
 
     static SequenceTrack loveriotDetunedSynth(tick_t lengthInTicks, tick_t startInTicks);
+    static SequenceTrack loveriotSynthBreak(tick_t lengthInTicks, tick_t startInTicks);
+    static SequenceTrack loveriotSnareRoll(tick_t lengthInTicks, tick_t startInTicks);
 };
