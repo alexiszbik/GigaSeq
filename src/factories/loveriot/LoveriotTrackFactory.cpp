@@ -42,12 +42,6 @@ SequenceTrack LoveriotTrackFactory::loveriotModSeq(tick_t lengthInTicks, tick_t 
     return track;
 }
 
-SequenceTrack LoveriotTrackFactory::loveriotStereoHatLoop(tick_t lengthInTicks, tick_t startInTicks) {
-    SequenceTrack track("StereoHatLoop", MidiChannel::kSampler);
-    track.setPattern(LoveriotPatterns::kLoveriotStereoHatLoop, lengthInTicks, startInTicks);
-    return track;
-}
-
 SequenceTrack LoveriotTrackFactory::loveriotDisco(tick_t lengthInTicks, tick_t startInTicks) {
     SequenceTrack track("Disco", MidiChannel::kSampler);
     track.setPattern(LoveriotPatterns::kLoveriotDisco, lengthInTicks, startInTicks);
@@ -121,5 +115,46 @@ SequenceTrack LoveriotTrackFactory::loveriotBass(tick_t lengthInTicks, tick_t st
 
     }
 
+    return track;
+}
+
+SequenceTrack LoveriotTrackFactory::loveriotRiz(tick_t lengthInTicks, tick_t startInTicks) {
+    SequenceTrack track("Riser", MidiChannel::kSampler);
+    makeRiser(track, Loveriot::lrFlangerrise, lengthInTicks, TICK(2));
+    return track;
+}
+
+SequenceTrack LoveriotTrackFactory::loveriotFirstDropEvents(tick_t lengthInTicks, tick_t startInTicks) {
+    SequenceTrack track("FirstDropEvents", MidiChannel::kSampler);
+    makeRiser(track, Loveriot::lrRiser2, TICK(8), TICK(1));
+    addSingleNote(track, Loveriot::lrBoomdown, TICK(8));
+    addSingleNote(track, Loveriot::lrJmjarp, TICK(8));
+
+    return track;
+}
+
+SequenceTrack LoveriotTrackFactory::loveriotDetunedSynth(tick_t lengthInTicks, tick_t startInTicks) {
+    SequenceTrack track("DetunedSynth", MidiChannel::kPoly);
+    track.setPattern(LoveriotPatterns::kLoveriotDetunedSynth, lengthInTicks, startInTicks);
+    return track;
+}
+
+SequenceTrack LoveriotTrackFactory::loveriotHuhVoice(tick_t lengthInTicks, tick_t startInTicks) {
+    SequenceTrack track("HuhVoice", MidiChannel::kSampler);
+    makeRiser(track, Loveriot::lrHou, lengthInTicks, TICK(1));
+    addSingleNote(track, Loveriot::lrStop, lengthInTicks - TickHelper::kTicksPerQuarterNote);
+    return track;
+}
+
+
+SequenceTrack LoveriotTrackFactory::loveriotDoorSlam(tick_t lengthInTicks, tick_t startInTicks) {
+    SequenceTrack track("DoorSlam", MidiChannel::kSampler);
+    addSingleNote(track, Loveriot::lrDoorSlam);
+    return track;
+}
+
+SequenceTrack LoveriotTrackFactory::loveriotDuhVoiceB(tick_t lengthInTicks, tick_t startInTicks) {
+    SequenceTrack track("DuhVoice", MidiChannel::kSampler);
+    track.setPattern(LoveriotPatterns::kLoveriotDuhVoiceB, lengthInTicks, startInTicks);
     return track;
 }

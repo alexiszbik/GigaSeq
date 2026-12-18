@@ -62,4 +62,8 @@ constexpr uint8_t lrRiser2 = 84;
 
 constexpr uint8_t lrCyril = 85;
 
+constexpr uint8_t lrDoorSlam = 86;
+
+constexpr uint8_t lrStop = 87;
+
 }

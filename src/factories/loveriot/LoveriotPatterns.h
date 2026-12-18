@@ -37,7 +37,7 @@ MAKE_PATTERN(kLoveriotCutted, kLoveriotCuttedSteps, 1);
 
 
 constexpr PatternStep kLoveriotHatLoopSteps[] = {
-    {{Loveriot::lrTopa}, 127, 1},
+    {{Loveriot::lrTopa, Loveriot::lrHatstereoloop}, 127, 1},
     {},
     {},
     {}
@@ -93,13 +93,6 @@ constexpr PatternStep kLoveriotModSeqSteps[] = {
 MAKE_PATTERN(kLoveriotModSeq, kLoveriotModSeqSteps, 1);
 
 
-constexpr PatternStep kLoveriotStereoHatLoopSteps[] = {
-    {{Loveriot::lrHatstereoloop}, 127, 1}, {}, {}, {}
-};
-
-MAKE_PATTERN(kLoveriotStereoHatLoop, kLoveriotStereoHatLoopSteps, 1);
-
-
 constexpr PatternStep kLoveriotDiscoSteps[] = {
     {{Loveriot::lrDisco}, 127, 1},
     {}
@@ -125,8 +118,6 @@ constexpr PatternStep kLoveriotDuhVoiceSteps[] = {
 };
 
 MAKE_PATTERN(kLoveriotDuhVoice, kLoveriotDuhVoiceSteps, 16);
-
-#undef _DUH
 
 #define _SYNTH_PATTERN \
 STEP(Dd3), _NO_STEP, STEP(D3), _NO_STEP, \
@@ -164,4 +155,27 @@ constexpr PatternStep kLoveriotBassSteps[] = {
 
 MAKE_PATTERN(kLoveriotBass, kLoveriotBassSteps, 16);
 
+
+constexpr PatternStep kLoveriotDetunedSynthSteps[] = {
+    {{C3}, 127, 1},
+};
+
+MAKE_PATTERN(kLoveriotDetunedSynth, kLoveriotDetunedSynthSteps, 16);
+
+
+constexpr PatternStep kLoveriotDuhVoiceBSteps[] = {
+    _NO_STEP, _NO_STEP, _NO_STEP, _NO_STEP, 
+    _NO_STEP, _NO_STEP, _NO_STEP, _NO_STEP, 
+    _NO_STEP, _NO_STEP, _NO_STEP, _NO_STEP, 
+    _NO_STEP, _NO_STEP, _NO_STEP, _NO_STEP, 
+
+    _NO_STEP, _NO_STEP, _DUH, _DUH
+};
+
+MAKE_PATTERN(kLoveriotDuhVoiceB, kLoveriotDuhVoiceBSteps, 16);
+
 } // namespace LoveriotPatterns
+
+
+#undef _DUH
+#undef _SYNTH_PATTERN 
