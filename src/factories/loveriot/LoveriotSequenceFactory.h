@@ -12,6 +12,4 @@ public:
     static Sequence loveriotFinalDrop();
     static Sequence loveriotClimaxB();
     static Sequence loveriotEnd();
-
-    static Sequence loveriotFull();
 };

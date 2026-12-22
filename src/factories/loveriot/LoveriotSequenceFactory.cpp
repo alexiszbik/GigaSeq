@@ -40,6 +40,8 @@ Sequence LoveriotSequenceFactory::loveriotFirstDrop()
             LoveriotTrackFactory::loveriotDuhVoice,
             LoveriotTrackFactory::loveriotSynth,
             LoveriotTrackFactory::loveriotFirstDropEvents,
+            LoveriotTrackFactory::loveriotRiz,
+            track(LoveriotTrackFactory::loveriotClap).withStart(TICK(8)),
         });
     return seq;
 }
@@ -73,7 +75,7 @@ Sequence LoveriotSequenceFactory::loveriotDiscoPart()
         16, 4, 8, "DiscoPart", songTempo, true,
         {
             SequenceTrackFactory::kickFour,
-            LoveriotTrackFactory::loveriotStrng,
+            LoveriotTrackFactory::loveriotStrngNoFx,
             LoveriotTrackFactory::loveriotHatLoop,
             LoveriotTrackFactory::loveriotRimStick,
             LoveriotTrackFactory::loveriotBass,
@@ -100,11 +102,15 @@ Sequence LoveriotSequenceFactory::loveriotFinalDrop()
         {
             track(LoveriotTrackFactory::loveriotSynthBreak).withLength(dropTime),
             track(SequenceTrackFactory::modularA)
-                .withCC(ModularA::kGlobalMute_cc, ON)
-                .withCC(ModularA::kGlobalMute_cc, OFF, TICK(8)),
+                .withCC(ModularA::kGlobalMute_cc, ON, 0)
+                .withCC(ModularA::kGlobalMute_cc, OFF, TICK(8))
+                .withCC(ModularA::kGlobalMute_cc, ON, TICK(15,2)),
+            track(SequenceTrackFactory::polySynth)
+                .withCC(PolySynth::kGlobalMute_cc, ON, TICK(15,2)),
             track(LoveriotTrackFactory::loveriotModSeq).withStart(TICK(8)),
             LoveriotTrackFactory::loveriotDisco,
             LoveriotTrackFactory::loveriotSnareRoll,
+            LoveriotTrackFactory::loveriotDropEvents,
         });
     return seq;
 }
@@ -112,10 +118,11 @@ Sequence LoveriotSequenceFactory::loveriotFinalDrop()
 Sequence LoveriotSequenceFactory::loveriotClimaxB()
 {
     Sequence seq = buildSequence(
-        8, 4, 0, "ClimaxB", songTempo, true,
+        16, 4, 8, "ClimaxB", songTempo, true,
         {
             SequenceTrackFactory::kickFour,
-            LoveriotTrackFactory::loveriotStrng,
+            LoveriotTrackFactory::loveriot909end,
+            LoveriotTrackFactory::loveriotStrngNoFx,
             LoveriotTrackFactory::loveriotHatLoop,
             LoveriotTrackFactory::loveriotRimStick,
             LoveriotTrackFactory::loveriotCutted,
@@ -124,6 +131,11 @@ Sequence LoveriotSequenceFactory::loveriotClimaxB()
             LoveriotTrackFactory::loveriotModSeq,
             LoveriotTrackFactory::loveriotDiscoDrum,
             LoveriotTrackFactory::loveriotDisco,
+            track(LoveriotTrackFactory::loveriotSynth).withCC(PolySynth::kGlobalMute_cc, OFF),
+            track(LoveriotTrackFactory::loveriotFreakEnd).withPitchOffset(7),
+            track(SequenceTrackFactory::modularA)
+                .withCC(PolySynth::kGlobalMute_cc, OFF),
+            track(LoveriotTrackFactory::loveriotCrashEnd).asFill()
 
         });
     return seq;
@@ -134,33 +146,9 @@ Sequence LoveriotSequenceFactory::loveriotEnd()
     Sequence seq = buildSequence(
         8, 4, 0, "End", songTempo, true,
         {
-            SequenceTrackFactory::kickFour,
-        });
-    return seq;
-}
-
-Sequence LoveriotSequenceFactory::loveriotFull()
-{
-    Sequence seq = buildSequence(
-        8, 4, 0, "Full", songTempo, true,
-        {
-            SequenceTrackFactory::kickFour,
+            track(SequenceTrackFactory::kickFour).muted(),
             LoveriotTrackFactory::loveriotStrng,
-            track(LoveriotTrackFactory::loveriotCutted).muted(),
-            LoveriotTrackFactory::loveriotHatLoop,
-            LoveriotTrackFactory::loveriotRimStick,
-            LoveriotTrackFactory::loveriotClap,
-            LoveriotTrackFactory::loveriotModSeq,
-            LoveriotTrackFactory::loveriotDuhVoice,
-            LoveriotTrackFactory::loveriotSynth,
-            LoveriotTrackFactory::loveriotBass,
-            track(LoveriotTrackFactory::loveriotDisco).muted(),
-            track(LoveriotTrackFactory::loveriotDiscoDrum).muted(),
-            track(LoveriotTrackFactory::loveriotTriangle).muted(),
-            track(LoveriotTrackFactory::loveriotCyril).muted(),
-            track(SequenceTrackFactory::polySynth)
-                .withProgramChange(PolySynth::kLoveRiotPluck),
+            track(LoveriotTrackFactory::loveriotBass).muted(),
         });
     return seq;
 }
-

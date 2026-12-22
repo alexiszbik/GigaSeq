@@ -7,5 +7,6 @@ namespace ModularA {
 
 _MODULAR_A_CC(MuteClock, 60);
 _MODULAR_A_CC(GlobalMute, 80);
+
 }
 

@@ -3,12 +3,15 @@
 #include "clock/Clock.h"
 #include "SequencePool.h"
 #include "hid/Knob.h"
+#include "hid/KnobMacro.h"
 #include "hid/Mux.h"
 #include "hid/Switch.h"
 #include "midi/EngineMidiBridge.h"
 #include "midi/GigaMidiInOut.h"
 #include "platform/ArduinoLogger.h"
 #include "platform/MemoryMonitor.h"
+#include "MidiChannel.h"
+#include "MidiConst.h"
 #include "task/TimedTask.h"
 #include "view/SequencerView.h"
 
@@ -58,6 +61,17 @@ EngineMidiBridge midiBridge(gigaMidi);
 ArduinoLogger logger;
 SequencePool sequencePool = SequencePool::createDefault(midiBridge, logger);
 SequencerView sequencerView;
+
+const KnobMacroTarget kKnobETargets[] = {
+    // channel, controller, min, max
+    {MidiChannel::kBass, Bass::kHpfCutoff_cc, 0, 127},
+    {MidiChannel::kSampler, Sampler::kDrumsHiPass_cc, 0, 127},
+    {MidiChannel::kSampler, Sampler::kSamplerHiPass_cc, 0, 127},
+};
+KnobMacro knobEMacro(kKnobETargets);
+
+// One slot per knob, nullptr when the knob has no macro.
+KnobMacro* const kKnobMacros[kKnobCount] = {nullptr, nullptr, nullptr, nullptr, &knobEMacro};
 
 uint8_t midiClockCounter = 0;
 uint8_t beatTickCounter = 0;
@@ -208,6 +222,9 @@ void analogInCheckCallback() {
     knob->update();
     if (knob->getChanged()) {
         sequencerView.updateKnobValue(knobIndex, knob->getValue());
+        if (KnobMacro* macro = kKnobMacros[knobIndex]) {
+            macro->apply(knob->getValue(), midiBridge);
+        }
         knob->clearChanged();
     }
 

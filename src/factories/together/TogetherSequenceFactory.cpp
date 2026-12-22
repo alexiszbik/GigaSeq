@@ -243,7 +243,8 @@ Sequence TogetherSequenceFactory::togetherEnd()
             //track(SequenceTrackFactory::modularA).withCC(ModularA::kGlobalMute_cc, ON),
             track(SequenceTrackFactory::gtrLoopErase),
             track(SequenceTrackFactory::midiLoop)
-                .withNote(MidiLoop::kEraseAll)
+                .withNote(MidiLoop::kEraseAll),
+            track(SequenceTrackFactory::sampler).withCC(Sampler::kPanLfoAmount_cc, 0)
 
         });
     return seq;

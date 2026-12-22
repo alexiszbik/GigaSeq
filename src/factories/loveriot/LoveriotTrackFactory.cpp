@@ -11,6 +11,12 @@ SequenceTrack LoveriotTrackFactory::loveriotStrng(tick_t lengthInTicks, tick_t s
     return track;
 }
 
+SequenceTrack LoveriotTrackFactory::loveriotStrngNoFx(tick_t lengthInTicks, tick_t startInTicks) {
+    SequenceTrack track("Strng", MidiChannel::kSampler);
+    track.setPattern(LoveriotPatterns::kLoveriotStrngNoFx, lengthInTicks, startInTicks);
+    return track;
+}
+
 SequenceTrack LoveriotTrackFactory::loveriotCutted(tick_t lengthInTicks, tick_t startInTicks) {
     SequenceTrack track("Cutted", MidiChannel::kSampler);
     track.setPattern(LoveriotPatterns::kLoveriotCutted, lengthInTicks, startInTicks);
@@ -106,7 +112,7 @@ SequenceTrack LoveriotTrackFactory::loveriotBass(tick_t lengthInTicks, tick_t st
     uint8_t barCount = lengthInTicks/TickHelper::kOneBarTick4_4;
 
     for (uint8_t bar = 0; bar < barCount; bar = bar + 8) {
-        tick_t eightBars = (bar + 1) * 8 * TickHelper::TickHelper::kOneBarTick4_4;
+        tick_t eightBars = (bar + 8) * TickHelper::kOneBarTick4_4;
         tick_t pbStart = eightBars - TICK(1);
         tick_t pbClimax = eightBars - TICK(0,2);
         tick_t pbEnd = eightBars;
@@ -133,23 +139,17 @@ SequenceTrack LoveriotTrackFactory::loveriotFirstDropEvents(tick_t lengthInTicks
     return track;
 }
 
-SequenceTrack LoveriotTrackFactory::loveriotDetunedSynth(tick_t lengthInTicks, tick_t startInTicks) {
-    SequenceTrack track("DetunedSynth", MidiChannel::kPoly);
-    track.setPattern(LoveriotPatterns::kLoveriotDetunedSynth, lengthInTicks, startInTicks);
-    return track;
-}
-
 SequenceTrack LoveriotTrackFactory::loveriotHuhVoice(tick_t lengthInTicks, tick_t startInTicks) {
     SequenceTrack track("HuhVoice", MidiChannel::kSampler);
     makeRiser(track, Loveriot::lrHou, lengthInTicks, TICK(1));
-    addSingleNote(track, Loveriot::lrStop, lengthInTicks - TickHelper::kTicksPerQuarterNote);
+    addSingleNote(track, Loveriot::stop52_60_72_80, lengthInTicks - TickHelper::kTicksPerQuarterNote);
     return track;
 }
 
 
 SequenceTrack LoveriotTrackFactory::loveriotDoorSlam(tick_t lengthInTicks, tick_t startInTicks) {
     SequenceTrack track("DoorSlam", MidiChannel::kSampler);
-    addSingleNote(track, Loveriot::lrDoorSlam);
+    addSingleNote(track, Loveriot::lrDoorslam);
     return track;
 }
 
@@ -172,5 +172,63 @@ SequenceTrack LoveriotTrackFactory::loveriotSnareRoll(tick_t lengthInTicks, tick
     makeRoll(track, {snare},  TICK(7), TICK(8), 60, 120);
     makeRoll(track, {snare},  TICK(0,2), TICK(15), 120, 127, {{1}}, 32);
 
+    return track;
+}
+
+SequenceTrack LoveriotTrackFactory::loveriotDropEvents(tick_t lengthInTicks, tick_t startInTicks) {
+    SequenceTrack track("DropEvents", MidiChannel::kSampler);
+
+    addSingleNote(track, Loveriot::lrPlicploc);
+    addSingleNote(track, Loveriot::lrViolons);
+    addSingleNote(track, Loveriot::stop52_60_72_80, lengthInTicks - TickHelper::kTicksPerQuarterNote*2);
+
+    return track;
+}
+
+SequenceTrack LoveriotTrackFactory::loveriot909end(tick_t lengthInTicks, tick_t startInTicks) {
+    SequenceTrack track("909end", MidiChannel::kSampler);
+    track.setPattern(LoveriotPatterns::kLoveriot909end, lengthInTicks, startInTicks);
+    return track;
+}
+
+SequenceTrack LoveriotTrackFactory::loveriotCrashEnd(tick_t lengthInTicks, tick_t startInTicks) {
+    SequenceTrack track("CrashEnd", MidiChannel::kSampler);
+
+    uint8_t crashEnd = Loveriot::tr909crash;
+
+    tick_t len = 4 * TickHelper::kOneBarTick4_4;
+
+    SequenceDesc desc;
+    desc.notes = {
+        {crashEnd}, {}, {}, {}, 
+        {}, {}, {}, {},
+        {crashEnd}, {}, {}, {}, 
+        {}, {}, {}, {},
+
+        {crashEnd}, {}, {}, {}, 
+        {}, {}, {}, {},
+        {crashEnd}, {}, {}, {}, 
+        {}, {}, {}, {},
+
+        {crashEnd}, {}, {}, {}, 
+        {crashEnd}, {}, {}, {},
+        {crashEnd}, {}, {}, {}, 
+        {crashEnd}, {}, {}, {},
+
+        {crashEnd}, {}, {crashEnd}, {}, 
+        {crashEnd}, {}, {crashEnd}, {},
+        {crashEnd}, {crashEnd}, {crashEnd}, {crashEnd}, 
+        {crashEnd}, {crashEnd}, {crashEnd}, {crashEnd},
+    };
+    desc.rate = 16;
+    makeSequenceTrack(track, desc, len, lengthInTicks - len);
+
+    return track;
+}
+
+SequenceTrack LoveriotTrackFactory::loveriotFreakEnd(tick_t lengthInTicks, tick_t startInTicks) {
+    SequenceTrack track("FreakEnd", MidiChannel::kMicrofreak);
+
+    track.setPattern(LoveriotPatterns::kLoveriotSynth, lengthInTicks, startInTicks);
     return track;
 }

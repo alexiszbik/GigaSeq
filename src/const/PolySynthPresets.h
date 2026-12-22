@@ -24,6 +24,7 @@ _POLY_PRESET(LoveRiotPluck, 17);
 
 
 // Synth part
+_POLY_CC(ModWheel, 1);
 _POLY_CC(PlayMode, 10);
 _POLY_CC(Glide, 11);
 _POLY_CC(Volume, 12);
@@ -49,9 +50,32 @@ _POLY_CC(LfoDestinationB, 31);
 _POLY_CC(LfoRateB, 32);
 _POLY_CC(LfoAmountB, 33);
 _POLY_CC(GlobalOctave, 34);
+_POLY_CC(Keyboard, 35);
+_POLY_CC(Release, 36);
+_POLY_CC(AlwaysGlide, 37);
+_POLY_CC(LfoRetriggerA, 38);
+_POLY_CC(LfoRetriggerB, 39);
+_POLY_CC(LfoSyncA, 40);
+_POLY_CC(LfoSyncB, 41);
+_POLY_CC(Retrigger, 42);
 
-// FX part
+// FX part (MultiFX1, same channel)
 _POLY_CC(GlobalMute, 80);
+_POLY_CC(DelayTime, 90);
+_POLY_CC(DelayFeedback, 91);
+_POLY_CC(DelayLevel, 92);
+_POLY_CC(DelaySync, 93);
+_POLY_CC(DelayPingPong, 94);
+_POLY_CC(FreqShifterAmount, 95);
+_POLY_CC(SlicerDepth, 96);
+_POLY_CC(ReverbLevel, 97);
+_POLY_CC(FlangerMix, 98);
+_POLY_CC(FlangerSpeed, 99);
+_POLY_CC(ChorusLevel, 100);
+_POLY_CC(SidechainDepth, 101);
+_POLY_CC(LooperRecord, 102); // value > 63 toggles
+_POLY_CC(LooperClear, 103);  // value > 63 clears
+_POLY_CC(LooperBars, 104);   // raw value 1 to 16
 
 
 

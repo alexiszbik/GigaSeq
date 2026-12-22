@@ -7,13 +7,6 @@
 namespace LoveriotPatterns
 {
 
-constexpr PatternStep kLoveriotArpSteps[] = {
-    {{Loveriot::lrKick}, 127, 1},
-};
-
-MAKE_PATTERN(kLoveriotArp, kLoveriotArpSteps, 16);
-
-
 constexpr PatternStep kLoveriotStrngSteps[] = {
     {{Loveriot::lrStrng}, 127, 1},
     {},
@@ -27,6 +20,21 @@ constexpr PatternStep kLoveriotStrngSteps[] = {
 };
 
 MAKE_PATTERN(kLoveriotStrng, kLoveriotStrngSteps, 1);
+
+
+constexpr PatternStep kLoveriotStrngNoFxSteps[] = {
+    {{Loveriot::lrStrng2}, 127, 1},
+    {},
+    {},
+    {},
+
+    {},
+    {},
+    {},
+    {}
+};
+
+MAKE_PATTERN(kLoveriotStrngNoFx, kLoveriotStrngNoFxSteps, 1);
 
 
 constexpr PatternStep kLoveriotCuttedSteps[] = {
@@ -155,14 +163,6 @@ constexpr PatternStep kLoveriotBassSteps[] = {
 
 MAKE_PATTERN(kLoveriotBass, kLoveriotBassSteps, 16);
 
-
-constexpr PatternStep kLoveriotDetunedSynthSteps[] = {
-    {{C3}, 127, 1},
-};
-
-MAKE_PATTERN(kLoveriotDetunedSynth, kLoveriotDetunedSynthSteps, 16);
-
-
 constexpr PatternStep kLoveriotDuhVoiceBSteps[] = {
     _NO_STEP, _NO_STEP, _NO_STEP, _NO_STEP, 
     _NO_STEP, _NO_STEP, _NO_STEP, _NO_STEP, 
@@ -181,8 +181,24 @@ constexpr PatternStep kLoveriotSynthBreakSteps[] = {
 
 MAKE_PATTERN(kLoveriotSynthBreak, kLoveriotSynthBreakSteps, 16);
 
+#define HAT_O {{Loveriot::tr909hatO03}}
+#define HAT_C {{Loveriot::tr909hatC01}}
+#define CLAP {{Loveriot::tr909clap}}
+
+constexpr PatternStep kLoveriot909endSteps[] = {
+    _NO_STEP, _NO_STEP, HAT_O, _NO_STEP,
+    CLAP, _NO_STEP, HAT_O, _NO_STEP,
+    HAT_C, HAT_C, HAT_O, HAT_C,
+    CLAP, _NO_STEP, HAT_O, HAT_C,
+};
+
+MAKE_PATTERN(kLoveriot909end, kLoveriot909endSteps, 16);
+
 } // namespace LoveriotPatterns
 
 
 #undef _DUH
 #undef _SYNTH_PATTERN 
+#undef HAT_O
+#undef HAT_O
+#undef CLAP

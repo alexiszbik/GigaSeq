@@ -3,10 +3,12 @@
 #include "MidiClock.h"
 #include "SequencePool.h"
 
+#include <chrono>
 #include <cstddef>
 #include <deque>
 #include <mutex>
 #include <string>
+#include <vector>
 
 enum class ConsoleAction
 {
@@ -53,6 +55,7 @@ public:
 
 private:
     void drawFrame();
+    void updateTrackActivity();
 
     void clampSelectedTrack();
     void clampSelectedSong();
@@ -73,6 +76,9 @@ private:
 
     std::mutex logMutex_;
     std::deque<std::string> logLines_;
+
+    // Per track: until when its MIDI activity square stays lit
+    std::vector<std::chrono::steady_clock::time_point> trackActivityUntil_;
 
     std::size_t selectedTrackIndex_ = 0;
     std::size_t selectedSequenceIndex_ = 0;

@@ -6,6 +6,7 @@ class LoveriotTrackFactory
 {
 public:
     static SequenceTrack loveriotStrng(tick_t lengthInTicks, tick_t startInTicks);
+    static SequenceTrack loveriotStrngNoFx(tick_t lengthInTicks, tick_t startInTicks);
     static SequenceTrack loveriotCutted(tick_t lengthInTicks, tick_t startInTicks);
     static SequenceTrack loveriotHatLoop(tick_t lengthInTicks, tick_t startInTicks);
     static SequenceTrack loveriotRimStick(tick_t lengthInTicks, tick_t startInTicks);
@@ -23,8 +24,10 @@ public:
     static SequenceTrack loveriotHuhVoice(tick_t lengthInTicks, tick_t startInTicks);
     static SequenceTrack loveriotDoorSlam(tick_t lengthInTicks, tick_t startInTicks);
     static SequenceTrack loveriotDuhVoiceB(tick_t lengthInTicks, tick_t startInTicks);
-
-    static SequenceTrack loveriotDetunedSynth(tick_t lengthInTicks, tick_t startInTicks);
+    static SequenceTrack loveriotDropEvents(tick_t lengthInTicks, tick_t startInTicks);
     static SequenceTrack loveriotSynthBreak(tick_t lengthInTicks, tick_t startInTicks);
     static SequenceTrack loveriotSnareRoll(tick_t lengthInTicks, tick_t startInTicks);
+    static SequenceTrack loveriot909end(tick_t lengthInTicks, tick_t startInTicks);
+    static SequenceTrack loveriotCrashEnd(tick_t lengthInTicks, tick_t startInTicks);
+    static SequenceTrack loveriotFreakEnd(tick_t lengthInTicks, tick_t startInTicks);
 };

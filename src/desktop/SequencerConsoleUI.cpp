@@ -11,6 +11,8 @@ namespace {
 constexpr int kLogLineLimit = 80;
 constexpr int kHeaderRows = 6;
 constexpr int kTrackListStartRow = kHeaderRows;
+// Same duration as the activity square of the Arduino screen (TrackActivityView::kFlashMs)
+constexpr auto kTrackActivityFlash = std::chrono::milliseconds(100);
 
 bool isEscapeKey(int key)
 {
@@ -290,8 +292,30 @@ bool SequencerConsoleUI::pollAndDraw(int timeoutMs, ConsoleAction& action)
         }
     }
 
+    updateTrackActivity();
     drawFrame();
     return action != ConsoleAction::None;
+}
+
+// Lights the square of every track that sent MIDI since the last call, like updateTrackActivity() on the Arduino.
+void SequencerConsoleUI::updateTrackActivity()
+{
+    if (pool_ == nullptr) {
+        return;
+    }
+
+    Sequence& sequence = pool_->current();
+    const std::size_t trackCount = sequence.trackCount();
+    if (trackActivityUntil_.size() < trackCount) {
+        trackActivityUntil_.resize(trackCount);
+    }
+
+    const auto now = std::chrono::steady_clock::now();
+    for (std::size_t i = 0; i < trackCount; ++i) {
+        if (sequence.track(i).takeMidiOutput()) {
+            trackActivityUntil_[i] = now + kTrackActivityFlash;
+        }
+    }
 }
 
 void SequencerConsoleUI::drawFrame()
@@ -462,6 +486,7 @@ void SequencerConsoleUI::drawFrame()
         }
     } else {
         mvprintw(kTrackListStartRow, 0, "Tracks (Up/Down, Enter=mute):");
+        const auto now = std::chrono::steady_clock::now();
         for (std::size_t i = 0; i < sequence.trackCount(); ++i) {
             if (listRow >= maxRows - 3) {
                 break;
@@ -470,6 +495,16 @@ void SequencerConsoleUI::drawFrame()
             const SequenceTrack& track = sequence.track(i);
             const char* muteLabel = track.isMuted() ? "muted" : "unmuted";
             const bool selected = i == selectedTrackIndex_;
+            const bool sendingMidi = i < trackActivityUntil_.size() && now < trackActivityUntil_[i];
+
+            // MIDI output square, blinking in front of the track number
+            if (has_colors()) {
+                attron(COLOR_PAIR(2));
+            }
+            mvaddch(listRow, 2, sendingMidi ? ACS_BLOCK : ' ');
+            if (has_colors()) {
+                attroff(COLOR_PAIR(2));
+            }
 
             if (selected) {
                 attron(A_REVERSE);
@@ -481,7 +516,7 @@ void SequencerConsoleUI::drawFrame()
 
             mvprintw(
                 listRow,
-                2,
+                4,
                 "[%zu] %-24s %s",
                 i,
                 track.name(),

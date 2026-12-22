@@ -42,7 +42,9 @@ constexpr uint8_t lrDisco = 61;
 
 constexpr uint8_t lrStrng = 62;
 
-constexpr uint8_t lrDiscodrstereo = 63;
+constexpr uint8_t lrStrng2 = 63;
+
+constexpr uint8_t lrDiscodrstereo = 69;
 
 constexpr uint8_t lrFlangerrise = 70;
 
@@ -62,8 +64,20 @@ constexpr uint8_t lrRiser2 = 84;
 
 constexpr uint8_t lrCyril = 85;
 
-constexpr uint8_t lrDoorSlam = 86;
+constexpr uint8_t lrDoorslam = 86;
 
-constexpr uint8_t lrStop = 87;
+constexpr uint8_t stop52_60_72_80 = 87;
+
+constexpr uint8_t lrPlicploc = 88;
+
+constexpr uint8_t lrViolons = 89;
+
+constexpr uint8_t tr909clap = 90;
+
+constexpr uint8_t tr909hatC01 = 91;
+
+constexpr uint8_t tr909hatO03 = 92;
+
+constexpr uint8_t tr909crash = 93;
 
 }
