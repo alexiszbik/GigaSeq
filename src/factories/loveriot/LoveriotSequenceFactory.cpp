@@ -3,6 +3,8 @@
 #include "factories/SequenceBuilder.h"
 #include "factories/SequenceTrackFactory.h"
 #include "factories/loveriot/LoveriotTrackFactory.h"
+#include "factories/loveriot/LoveriotLedRules.h"
+#include "factories/loveriot/LoveriotSamples.h"
 #include "MidiConst.h"
 
 namespace {
@@ -25,7 +27,14 @@ Sequence LoveriotSequenceFactory::loveriotIntro()
             track(LoveriotTrackFactory::loveriotRiz).asFill().withMuteEvent(TICK(0)),
             track(SequenceTrackFactory::polySynth)
                 .withProgramChange(PolySynth::kLoveRiotPluck),
+            track(SequenceTrackFactory::matrix).withProgramChange(LedMatrix::kLoveriot_hearth),
+            track(SequenceTrackFactory::ledStrips).withCC(LedStrips::kDecay_cc, 20),
+            track(SequenceTrackFactory::drumMachine)
+                .withCC(DrumMachine::kPerformMode_cc, OFF)
+                .withNote(Loveriot::lrBongohi),
+            
         });
+    addOutMidiRules(seq, &kLoveriotLedRules);
     return seq;
 }
 
@@ -43,6 +52,7 @@ Sequence LoveriotSequenceFactory::loveriotFirstDrop()
             LoveriotTrackFactory::loveriotRiz,
             track(LoveriotTrackFactory::loveriotClap).withStart(TICK(8)),
         });
+    addOutMidiRules(seq, &kLoveriotLedRules);
     return seq;
 }
 
@@ -66,6 +76,7 @@ Sequence LoveriotSequenceFactory::loveriotClimaxA()
             LoveriotTrackFactory::loveriotHuhVoice,
             track(SequenceTrackFactory::modularA).withCC(ModularA::kGlobalMute_cc, ON, len)
         });
+    addOutMidiRules(seq, &kLoveriotLedRules);
     return seq;
 }
 
@@ -91,6 +102,7 @@ Sequence LoveriotSequenceFactory::loveriotDiscoPart()
             track(LoveriotTrackFactory::loveriotSynth).muted(),
             track(SequenceTrackFactory::modularA).withCC(ModularA::kGlobalMute_cc, OFF)
         });
+    addOutMidiRules(seq, &kLoveriotLedRules);
     return seq;
 }
 
@@ -106,12 +118,18 @@ Sequence LoveriotSequenceFactory::loveriotFinalDrop()
                 .withCC(ModularA::kGlobalMute_cc, OFF, TICK(8))
                 .withCC(ModularA::kGlobalMute_cc, ON, TICK(15,2)),
             track(SequenceTrackFactory::polySynth)
-                .withCC(PolySynth::kGlobalMute_cc, ON, TICK(15,2)),
+                .withCC(PolySynth::kGlobalMute_cc, ON, TICK(15,2))
+                .withAutomation(0, dropTime, PolySynth::kFilterEnv_cc, 40, 127)
+                .withAutomation(0, dropTime, PolySynth::kFilterCutoff_cc, 40, 127),
             track(LoveriotTrackFactory::loveriotModSeq).withStart(TICK(8)),
             LoveriotTrackFactory::loveriotDisco,
             LoveriotTrackFactory::loveriotSnareRoll,
             LoveriotTrackFactory::loveriotDropEvents,
+            track(SequenceTrackFactory::drumMachine)
+                .withCC(DrumMachine::kMuteAll_cc, ON),
+            track(SequenceTrackFactory::microfreak).withProgramChange(Microfreak::kLoveRiot)
         });
+    addOutMidiRules(seq, &kLoveriotLedRules);
     return seq;
 }
 
@@ -131,13 +149,16 @@ Sequence LoveriotSequenceFactory::loveriotClimaxB()
             LoveriotTrackFactory::loveriotModSeq,
             LoveriotTrackFactory::loveriotDiscoDrum,
             LoveriotTrackFactory::loveriotDisco,
+            track(LoveriotTrackFactory::loveriotCrashEnd).asFill(),
             track(LoveriotTrackFactory::loveriotSynth).withCC(PolySynth::kGlobalMute_cc, OFF),
             track(LoveriotTrackFactory::loveriotFreakEnd).withPitchOffset(7),
             track(SequenceTrackFactory::modularA)
                 .withCC(PolySynth::kGlobalMute_cc, OFF),
-            track(LoveriotTrackFactory::loveriotCrashEnd).asFill()
+            track(SequenceTrackFactory::drumMachine)
+                .withCC(DrumMachine::kMuteAll_cc, OFF)
 
         });
+    addOutMidiRules(seq, &kLoveriotLedRules);
     return seq;
 }
 

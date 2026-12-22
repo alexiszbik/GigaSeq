@@ -102,6 +102,7 @@ add_executable(GigaSeq
     src/factories/loveriot/LoveriotSequenceFactory.cpp
     src/factories/loveriot/LoveriotSong.cpp
     src/factories/loveriot/LoveriotTrackFactory.cpp
+    src/factories/loveriot/LoveriotLedRules.cpp
 
 )
 
