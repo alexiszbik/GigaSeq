@@ -192,6 +192,11 @@ void Sequence::processTick(bool wrapAtEnd)
         track.processTick(position_, loopWrap);
     }
 
+    // The notes of all the tracks are in the shared pool
+    if (midi_ != nullptr) {
+        ActiveNotePool::shared().processTick(*midi_);
+    }
+
     if (midi_ != nullptr && outMidiRules_ != nullptr) {
         outMidiRules_->processTick(*midi_);
     }

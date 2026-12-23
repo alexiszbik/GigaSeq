@@ -12,7 +12,7 @@ void OutMidiRules::addNote(
     tick_t durationTicks,
     MidiInOut& midi)
 {
-    activeNotes_.startNote(targetChannel, note, velocity, durationTicks, midi);
+    activeNotes_.startNote(this, targetChannel, note, velocity, durationTicks, midi);
 }
 
 void OutMidiRules::processTick(MidiInOut& midi)

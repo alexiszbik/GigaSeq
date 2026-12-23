@@ -21,6 +21,7 @@ public:
     virtual bool processTick(
         tick_t local,
         uint8_t channel,
+        const void* owner,
         ActiveNotePool& activeNotes,
         MidiInOut& midi) = 0;
 };

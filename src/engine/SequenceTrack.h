@@ -83,8 +83,6 @@ private:
     void processPatternTick(tick_t position);
     void notifyMuteChanged();
 
-    ActiveNotePool activeNotes_;
-
     const char* name_ = "";
     uint8_t channel_ = 0;
     uint8_t trackIndex_ = 0;

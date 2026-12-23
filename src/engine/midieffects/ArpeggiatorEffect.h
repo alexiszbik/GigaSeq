@@ -24,6 +24,7 @@ public:
     bool processTick(
         tick_t tick,
         uint8_t channel,
+        const void* owner,
         ActiveNotePool& activeNotes,
         MidiInOut& midi) override;
 

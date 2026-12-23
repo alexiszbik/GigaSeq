@@ -51,6 +51,7 @@ uint8_t ArpeggiatorEffect::pitchForStep()
 bool ArpeggiatorEffect::processTick(
     tick_t tick,
     uint8_t channel,
+    const void* owner,
     ActiveNotePool& activeNotes,
     MidiInOut& midi)
 {
@@ -70,6 +71,6 @@ bool ArpeggiatorEffect::processTick(
     const uint8_t pitch = pitchForStep();
     const tick_t noteDuration = stepDuration - 1;
 
-    activeNotes.startNote(channel, pitch, velocity_, (noteDuration / 2), midi); //with gate 50% now
+    activeNotes.startNote(owner, channel, pitch, velocity_, (noteDuration / 2), midi); //with gate 50% now
     return true;
 }

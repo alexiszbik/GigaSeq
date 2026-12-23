@@ -91,7 +91,7 @@ void SequenceTrack::reset()
     muteEvents_.reset();
     controlAutomations_.reset();
     pitchBendAutomations_.reset();
-    activeNotes_.reset();
+    ActiveNotePool::shared().resetOwner(this);
     pitchBends_.reset();
     midiOutputPending_ = 0;
 
@@ -179,7 +179,8 @@ void SequenceTrack::startNote(const Note& note, tick_t durationTicks)
     const uint8_t pitch = static_cast<uint8_t>(
         pitchOffset_ + static_cast<int>(note.note));
 
-    activeNotes_.startNote(
+    ActiveNotePool::shared().startNote(
+        this,
         channel_,
         pitch,
         note.velocity,
@@ -202,9 +203,9 @@ void SequenceTrack::startNote(const Note& note, tick_t durationTicks)
 void SequenceTrack::releaseActiveNotes()
 {
     if (midi_ != nullptr) {
-        activeNotes_.releaseAll(*midi_);
+        ActiveNotePool::shared().releaseOwner(this, *midi_);
     } else {
-        activeNotes_.reset();
+        ActiveNotePool::shared().resetOwner(this);
     }
 }
 
@@ -323,8 +324,6 @@ void SequenceTrack::processTick(tick_t position, bool loopWrap)
         });
     }
 
-
-
     notes_.process(position, loopWrap, [this](const ScheduledNote& scheduledNote) {
         if (!muted_) {
             startNote(scheduledNote.note, scheduledNote.durationTicks);
@@ -340,12 +339,8 @@ void SequenceTrack::processTick(tick_t position, bool loopWrap)
     if (midiEffect_ != nullptr && midi_ != nullptr && !muted_ && pattern_) {
         const tick_t local = position - patternStart_;
         if (local >= 0 && local < patternLength_
-            && midiEffect_->processTick(local, channel_, activeNotes_, *midi_)) {
+            && midiEffect_->processTick(local, channel_, this, ActiveNotePool::shared(), *midi_)) {
             markMidiOutput();
         }
-    }
-
-    if (midi_ != nullptr) {
-        activeNotes_.processTick(*midi_);
     }
 }
